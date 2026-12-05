@@ -944,13 +944,20 @@ def checkin():
         hace_1h = datetime.now() - timedelta(hours=1)
         fallos = db.session.query(func.count(EventoSeguridad.id)).filter(
             EventoSeguridad.ip == ip_cliente(), EventoSeguridad.tipo == 'checkin_fallido', EventoSeguridad.fecha >= hace_1h).scalar() or 0
-        dni = ''.join(ch for ch in (request.form.get('dni') or '') if ch.isdigit())
-        alumno = Alumno.query.filter_by(dni=dni, activo=True).first() if dni and fallos < 10 else None
+        dni = ''.join(ch for ch in (request.form.get('dni') or '') if ch.isdigit())[-3:]
+        # Se identifica con los últimos 3 números del DNI; si coinciden varios, el alumno elige su nombre
+        candidatos = Alumno.query.filter(Alumno.activo == True, Alumno.dni.like(f'%{dni}')).order_by(Alumno.nombre).all()             if len(dni) == 3 and fallos < 10 else []
+        elegido = request.form.get('alumno_id', '')
+        if elegido.isdigit():
+            candidatos = [a for a in candidatos if a.id == int(elegido)]
+        alumno = candidatos[0] if len(candidatos) == 1 else None
+        if len(candidatos) > 1:
+            return render_template('checkin.html', resultado=None, opciones=candidatos, dni=dni)
         if fallos >= 10:
             resultado = {'tipo': 'error', 'texto': 'Demasiados intentos. Avisale al profe.'}
         elif not alumno:
             registrar_evento('checkin_fallido', f'DNI {dni[-3:] if dni else "-"}', usuario='-')
-            resultado = {'tipo': 'error', 'texto': 'No encontramos ese DNI. Revisalo o avisale al profe.'}
+            resultado = {'tipo': 'error', 'texto': 'No encontramos un alumno con esos 3 números. Revisalos o avisale al profe.'}
         else:
             clase = clase_para_checkin(datetime.now())
             if not clase:

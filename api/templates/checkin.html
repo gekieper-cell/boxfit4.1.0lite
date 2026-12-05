@@ -31,17 +31,27 @@ button:hover { background: var(--guante); }
 <main class="caja">
   <img class="logo" src="{{ url_for('static', filename='images/logo-mini.jpg') }}" alt="Logo de Boxing Club El Profe Medina" width="96" height="96">
   <h1>Marcá tu presente</h1>
-  <p class="sub">Escribí tu DNI y tocá Entrar.</p>
+  <p class="sub">Escribí los <b>últimos 3 números</b> de tu DNI y tocá Entrar.</p>
 
   {% if resultado %}
   <div class="res {{ resultado.tipo }}" role="status">{{ resultado.texto }}{% if resultado.aviso %}<small>{{ resultado.aviso }}</small>{% endif %}</div>
   {% endif %}
 
+  {% if opciones %}
+  <p class="sub" style="font-weight:700; color:var(--negro)">Hay más de un alumno con esos números. Tocá tu nombre:</p>
+  {% for a in opciones %}
   <form method="POST" action="{{ url_for('checkin') }}">
-    <label for="dni" style="position:absolute; left:-9999px">DNI</label>
-    <input id="dni" name="dni" inputmode="numeric" pattern="[0-9.]{6,12}" maxlength="12" placeholder="DNI" required autofocus autocomplete="off">
+    <input type="hidden" name="dni" value="{{ dni }}"><input type="hidden" name="alumno_id" value="{{ a.id }}">
+    <button type="submit" style="margin-top:8px">{{ a.nombre }}</button>
+  </form>
+  {% endfor %}
+  {% else %}
+  <form method="POST" action="{{ url_for('checkin') }}">
+    <label for="dni" style="position:absolute; left:-9999px">Últimos 3 números del DNI</label>
+    <input id="dni" name="dni" inputmode="numeric" pattern="[0-9]{3}" minlength="3" maxlength="3" placeholder="• • •" required autofocus autocomplete="off" style="font-size:3rem; letter-spacing:.4em">
     <button type="submit">Entrar</button>
   </form>
+  {% endif %}
 </main>
 {% if resultado %}
 <script>
