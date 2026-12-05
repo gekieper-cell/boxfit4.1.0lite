@@ -153,6 +153,26 @@ with app.app_context():
         db.session.rollback()
         print(f">>> No se pudo cargar el catálogo inicial: {e}")
 
+    # Grilla del club (del afiche de horarios); solo se carga si todavía no hay ninguna clase
+    try:
+        if Clase.query.count() == 0:
+            grilla = [
+                ('08:00', 'Boxeo', ['Lunes', 'Miércoles', 'Viernes']),
+                ('08:10', 'Boxfit', ['Martes', 'Jueves']),
+                ('17:00', 'Boxeo', ['Lunes', 'Miércoles', 'Viernes']),
+                ('17:15', 'Box infantil', ['Martes', 'Jueves']),
+                ('18:15', 'Boxfit', ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']),
+                ('19:15', 'Boxfit', ['Lunes', 'Miércoles', 'Viernes']),
+                ('20:15', 'Boxeo', ['Lunes', 'Martes', 'Jueves', 'Viernes']),
+            ]
+            for hora, nombre, dias in grilla:
+                for dia in dias:
+                    db.session.add(Clase(nombre=nombre, dia=dia, hora=hora, capacidad=20))
+            db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f">>> No se pudo cargar la grilla inicial: {e}")
+
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 
