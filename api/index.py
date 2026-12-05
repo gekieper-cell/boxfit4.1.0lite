@@ -256,6 +256,10 @@ def dashboard():
         'pct_asist_30': pct_vinieron(30),
         'promedio_semanal': promedio_semanal,
         'en_riesgo': alumnos_en_riesgo(),
+        'deudores': Alumno.query.filter(Alumno.activo == True, Alumno.estado == 'activo', Alumno.fecha_vencimiento < hoy).order_by(Alumno.fecha_vencimiento).limit(5).all(),
+        'hay_clases': Clase.query.count() > 0,
+        'hay_precios': Producto.query.filter(Producto.precio > 0).count() > 0,
+        'whatsapp': bool(os.environ.get('WHATSAPP')),
         'interesados_nuevos': Interesado.query.filter_by(estado='nuevo').count(),
     }
 
