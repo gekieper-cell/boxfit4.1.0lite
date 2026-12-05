@@ -1,0 +1,13 @@
+{
+  "name": "Profe Medina Boxing Club",
+  "short_name": "Profe Medina",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#000000",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "/static/images/logo-mini.jpg", "sizes": "652x638", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
