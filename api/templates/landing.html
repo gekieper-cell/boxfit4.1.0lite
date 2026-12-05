@@ -109,6 +109,7 @@ img { max-width: 100%; display: block; }
 /* ---------- Tienda ---------- */
 .tienda { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
 .tienda li { background: var(--gris); padding: 24px; display: flex; flex-direction: column; border-top: 6px solid var(--negro); }
+.tienda .cat { font-size: .78rem; font-weight: 700; text-transform: uppercase; color: var(--guante); margin-bottom: 6px; }
 .tienda h3 { font-weight: 900; font-stretch: 112%; text-transform: uppercase; font-size: 1.35rem; line-height: 1.05; }
 .tienda p { color: var(--gris-tx); font-size: .95rem; margin-top: 6px; }
 .tienda .pie { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -276,6 +277,7 @@ footer a { color: var(--blanco); }
         {% for p in productos %}
         {% set wa_prod = ('https://wa.me/' ~ whatsapp ~ '?text=' ~ (('Hola, quiero consultar por: ' ~ p.nombre)|urlencode)) if whatsapp else '#' %}
         <li>
+          <span class="cat">{{ p.categoria or 'Equipamiento' }}</span>
           <h3>{{ p.nombre }}</h3>
           {% if p.descripcion %}<p>{{ p.descripcion }}</p>{% endif %}
           <div class="pie">

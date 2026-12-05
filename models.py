@@ -114,6 +114,7 @@ class Producto(db.Model):
     stock = db.Column(db.Integer, default=0)
     descripcion = db.Column(db.String(200))
     publicado = db.Column(db.Boolean, default=True)  # se muestra en la tienda de la web
+    categoria = db.Column(db.String(30), default='Equipamiento')
     ventas = db.relationship('Venta', backref='producto_rel', lazy=True)
 
 class Venta(db.Model):

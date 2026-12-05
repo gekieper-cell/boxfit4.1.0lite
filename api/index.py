@@ -189,7 +189,7 @@ def landing():
     # Si la base falla, la página pública igual tiene que mostrarse (sin horarios ni tienda)
     try:
         clases = Clase.query.all()
-        productos = Producto.query.filter(Producto.publicado.isnot(False)).order_by(Producto.nombre).all()
+        productos = Producto.query.filter(Producto.publicado.isnot(False)).order_by(Producto.categoria, Producto.nombre).all()
     except Exception:
         app.logger.exception('No se pudieron leer clases o productos para la landing')
         db.session.rollback()
@@ -904,6 +904,8 @@ def registrar_asistencia():
 def listar_productos():
     return redirect(url_for('listar_ventas'))
 
+CATEGORIAS_PRODUCTO = ['Equipamiento', 'Bebidas', 'Snacks y barritas', 'Otros']
+
 @app.route('/producto/nuevo', methods=['GET', 'POST'])
 @login_required
 def nuevo_producto():
@@ -914,6 +916,7 @@ def nuevo_producto():
         producto = Producto(
             nombre=request.form.get('nombre', '').strip(),
             descripcion=request.form.get('descripcion', '').strip() or None,
+            categoria=request.form.get('categoria') if request.form.get('categoria') in CATEGORIAS_PRODUCTO else 'Otros',
             precio=float(request.form.get('precio') or 0),
             stock=int(request.form.get('stock') or 0),
             publicado=bool(request.form.get('publicado'))
@@ -932,6 +935,8 @@ def editar_producto(id):
     p = Producto.query.get_or_404(id)
     p.nombre = request.form.get('nombre', p.nombre).strip() or p.nombre
     p.descripcion = request.form.get('descripcion', '').strip() or None
+    if request.form.get('categoria') in CATEGORIAS_PRODUCTO:
+        p.categoria = request.form.get('categoria')
     p.precio = float(request.form.get('precio') or 0)
     p.stock = int(request.form.get('stock') or 0)
     p.publicado = bool(request.form.get('publicado'))
@@ -967,7 +972,7 @@ def listar_ventas():
     ventas = Venta.query.order_by(Venta.fecha.desc()).all()
     productos = Producto.query.filter(Producto.stock > 0).all()
     catalogo = Producto.query.order_by(Producto.nombre).all()
-    return render_template('ventas.html', ventas=ventas, productos=productos, catalogo=catalogo)
+    return render_template('ventas.html', ventas=ventas, productos=productos, catalogo=catalogo, categorias=CATEGORIAS_PRODUCTO)
 
 @app.route('/venta/rapida', methods=['POST'])
 @login_required
