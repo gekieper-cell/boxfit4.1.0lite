@@ -21,9 +21,13 @@ app = Flask(__name__)
 # Configuración de Seguridad y Base de Datos
 if os.environ.get('SECRET_KEY'):
     app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
+elif os.environ.get('DATABASE_URL'):
+    # El repo es público: nunca usar una clave fija. Sin SECRET_KEY se deriva de DATABASE_URL, que es
+    # secreta e igual en todos los servidores de Vercel (una clave al azar por servidor cortaba el login a mitad del 2FA).
+    import hashlib
+    app.config['SECRET_KEY'] = hashlib.sha256(('boxfit-sesion|' + os.environ['DATABASE_URL']).encode()).hexdigest()
+    print(">>> AVISO: falta SECRET_KEY; se deriva de DATABASE_URL")
 else:
-    # El repo es público: nunca usar una clave fija (permitiría falsificar sesiones).
-    # Sin SECRET_KEY, cada instancia usa una clave al azar (las sesiones se cierran solas a veces).
     app.config['SECRET_KEY'] = secrets.token_hex(32)
     print(">>> AVISO: falta SECRET_KEY; se usa una clave temporal al azar")
 
