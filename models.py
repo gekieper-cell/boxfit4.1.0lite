@@ -83,6 +83,7 @@ class Pago(db.Model):
     metodo = db.Column(db.String(30), default='Efectivo')
     fecha = db.Column(db.Date, default=date.today, index=True)
     periodo_hasta = db.Column(db.Date)
+    creado = db.Column(db.DateTime, default=datetime.now)  # hora exacta, para ordenar los movimientos
     usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'))
 
 class Clase(db.Model):

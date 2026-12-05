@@ -211,6 +211,19 @@ def alumnos_en_riesgo():
                                or_(Alumno.fecha_inicio == None, Alumno.fecha_inicio <= limite),
                                ~Alumno.id.in_(vinieron)).order_by(Alumno.nombre).all()
 
+def ultimos_movimientos(cantidad=12):
+    """Ventas y cobros de cuotas mezclados, del más nuevo al más viejo, y el total cobrado hoy."""
+    hoy_ini = datetime.combine(date.today(), datetime.min.time())
+    movs = [{'cuando': v.fecha, 'tipo': 'venta', 'texto': f'{v.cantidad} × {v.producto_nombre}',
+             'quien': v.alumno.nombre if v.alumno else None, 'monto': v.monto}
+            for v in Venta.query.order_by(Venta.fecha.desc()).limit(cantidad).all()]
+    movs += [{'cuando': p.creado or datetime.combine(p.fecha, datetime.min.time()), 'tipo': 'cuota',
+              'texto': f'Cuota · {p.metodo}', 'quien': p.alumno_rel.nombre if p.alumno_rel else None, 'monto': p.monto}
+             for p in Pago.query.order_by(Pago.id.desc()).limit(cantidad).all()]
+    movs.sort(key=lambda m: m['cuando'], reverse=True)
+    total_hoy = sum(m['monto'] for m in movs if m['cuando'] >= hoy_ini)
+    return {'lista': movs[:cantidad], 'total_hoy': total_hoy}
+
 def dashboard():
     hoy = date.today()
     fecha_alerta = hoy + timedelta(days=7)
@@ -250,6 +263,7 @@ def dashboard():
         'clases_hoy': clases_hoy,
         'ultimos_alumnos': ultimos_alumnos,
         'productos': productos,
+        'movimientos': ultimos_movimientos(),
         'rapidos': Producto.query.filter_by(rapido=True).order_by(Producto.nombre).all(),
         'alumnos_activos': Alumno.query.filter_by(activo=True).order_by(Alumno.nombre).all(),
         'alumnos_pausados': alumnos_pausados,
@@ -1008,7 +1022,11 @@ def venta_rapida():
     else:
         flash('Stock insuficiente o producto inválido', 'danger')
 
-    return redirect(request.referrer or url_for('index'))
+    # Desde Inicio vuelve mostrando la lista de movimientos, donde aparece la venta recién hecha
+    destino = request.referrer or url_for('index')
+    if destino.split('?')[0].rstrip('/').endswith(request.host):
+        destino = url_for('index') + '#movimientos'
+    return redirect(destino)
 
 # ====================== INTERESADOS (CLASE GRATIS) ======================
 
