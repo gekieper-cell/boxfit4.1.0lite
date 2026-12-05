@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Configuración{% endblock %}
+
+{% block head %}
+<style>
+.orden-lista { list-style: none; }
+.orden-lista li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linea); background: var(--superficie); }
+.orden-lista li:last-child { border-bottom: 0; }
+.orden-lista li.oculto .nombre { color: var(--tx-tenue); text-decoration: line-through; }
+.orden-lista .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--superficie-2); color: var(--tx-suave); }
+.orden-lista .nombre { flex: 1; font-weight: 600; }
+.orden-lista .flechas { display: flex; gap: 4px; }
+.orden-lista .flechas button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tx); cursor: pointer; }
+.orden-lista .flechas button:hover { border-color: var(--guante); }
+.orden-lista label { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--tx-suave); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+    <div>
+        <h2>Configuración</h2>
+        <p>Elegí qué secciones aparecen en el menú lateral y en qué orden. Seguridad y Configuración quedan siempre visibles.</p>
+    </div>
+</div>
+
+<form method="POST" class="card max-w-xl">
+    <div class="card-header"><h3>Menú lateral</h3></div>
+    <ul class="orden-lista" id="lista">
+        {% for clave, texto, icono, visible in items %}
+        <li class="{{ '' if visible else 'oculto' }}">
+            <input type="hidden" name="orden" value="{{ clave }}">
+            <span class="ico"><i class="fas {{ icono }}"></i></span>
+            <span class="nombre">{{ texto }}</span>
+            <label><input type="checkbox" name="visible" value="{{ clave }}" {% if visible %}checked{% endif %}
+                          onchange="this.closest('li').classList.toggle('oculto', !this.checked)"> Mostrar</label>
+            <span class="flechas">
+                <button type="button" onclick="mover(this, -1)" aria-label="Subir {{ texto }}"><i class="fas fa-arrow-up"></i></button>
+                <button type="button" onclick="mover(this, 1)" aria-label="Bajar {{ texto }}"><i class="fas fa-arrow-down"></i></button>
+            </span>
+        </li>
+        {% endfor %}
+    </ul>
+    <div class="card-body" style="border-top:1px solid var(--linea)">
+        <button type="submit" class="btn btn-primary">Guardar menú</button>
+    </div>
+</form>
+
+<script>
+function mover(boton, dir) {
+    const li = boton.closest('li');
+    const otro = dir < 0 ? li.previousElementSibling : li.nextElementSibling;
+    if (!otro) return;
+    dir < 0 ? li.parentNode.insertBefore(li, otro) : li.parentNode.insertBefore(otro, li);
+    boton.focus();
+}
+</script>
+{% endblock %}

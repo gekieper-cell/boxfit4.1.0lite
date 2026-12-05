@@ -212,22 +212,13 @@ a.kpi:hover { border-color: var(--linea-fuerte); }
   </div>
 
   <nav class="sidebar-nav">
-    <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}"><i class="fas fa-gauge"></i> Inicio</a>
-
-    <div class="nav-grupo">Alumnos</div>
-    <a href="{{ url_for('alumnos') }}" class="{% if 'alumno' in request.endpoint %}active{% endif %}"><i class="fas fa-users"></i> Alumnos</a>
-    <a href="{{ url_for('pagos') }}" class="{% if request.endpoint == 'pagos' %}active{% endif %}"><i class="fas fa-cash-register"></i> Cobranzas</a>
-    <a href="{{ url_for('clases') }}" class="{% if request.endpoint == 'clases' %}active{% endif %}"><i class="fas fa-calendar-days"></i> Clases y horarios</a>
-    <a href="{{ url_for('interesados') }}" class="{% if request.endpoint == 'interesados' %}active{% endif %}"><i class="fas fa-user-plus"></i> Interesados</a>
-
-    {% if current_user.role == 'admin' %}
-    <div class="nav-grupo">Club</div>
-    <a href="{{ url_for('listar_ventas') }}" class="{% if request.endpoint == 'listar_ventas' %}active{% endif %}"><i class="fas fa-store"></i> Tienda y ventas</a>
-    <a href="{{ url_for('usuarios') }}" class="{% if request.endpoint == 'usuarios' %}active{% endif %}"><i class="fas fa-user-shield"></i> Usuarios</a>
-    {% endif %}
+    {% for clave, texto, icono, endpoint, solo_admin in menu_lateral %}
+    <a href="{{ url_for(endpoint) }}" class="{% if request.endpoint == endpoint or (clave == 'alumnos' and 'alumno' in (request.endpoint or '')) %}active{% endif %}"><i class="fas {{ icono }}"></i> {{ texto }}</a>
+    {% endfor %}
 
     <div class="nav-grupo">Cuenta</div>
     <a href="{{ url_for('seguridad') }}" class="{% if request.endpoint == 'seguridad' %}active{% endif %}"><i class="fas fa-lock"></i> Seguridad</a>
+    <a href="{{ url_for('configuracion') }}" class="{% if request.endpoint == 'configuracion' %}active{% endif %}"><i class="fas fa-sliders"></i> Configuración</a>
     <a href="{{ url_for('landing_publica') }}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Ver la web</a>
   </nav>
 

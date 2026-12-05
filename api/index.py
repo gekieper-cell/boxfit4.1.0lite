@@ -442,7 +442,8 @@ def controles_de_sesion():
         return redirect(url_for('login'))
     session['ultima'] = ahora
     # El administrador tiene que tener la verificación en dos pasos activa para usar el panel
-    if current_user.role == 'admin' and not current_user.totp_secret and request.endpoint not in ('seguridad', 'logout'):
+    # 2FA obligatorio desactivado hasta que el sistema esté 100% operativo: se activa con FORZAR_2FA=1 en Vercel
+    if os.environ.get('FORZAR_2FA') == '1' and current_user.role == 'admin' and not current_user.totp_secret and request.endpoint not in ('seguridad', 'logout'):
         flash('Por seguridad, activá la verificación en dos pasos para seguir usando el panel.', 'warning')
         return redirect(url_for('seguridad'))
 
@@ -952,6 +953,45 @@ def registrar_asistencia():
             flash('Asistencia registrada', 'success')
 
     return redirect(url_for('clases'))
+
+# ====================== MENÚ LATERAL CONFIGURABLE ======================
+
+# clave: (texto, ícono, endpoint, solo admin)
+MENU_ITEMS = {
+    'inicio': ('Inicio', 'fa-gauge', 'index', False),
+    'alumnos': ('Alumnos', 'fa-users', 'alumnos', False),
+    'cobranzas': ('Cobranzas', 'fa-cash-register', 'pagos', False),
+    'clases': ('Clases y horarios', 'fa-calendar-days', 'clases', False),
+    'interesados': ('Interesados', 'fa-user-plus', 'interesados', False),
+    'tienda': ('Tienda y ventas', 'fa-store', 'listar_ventas', True),
+    'usuarios': ('Usuarios', 'fa-user-shield', 'usuarios', True),
+}
+
+def menu_de(user):
+    """Lista [(clave, visible)] en el orden elegido por el usuario; los ítems nuevos van al final."""
+    guardado = [x for x in (user.menu or '').split(',') if x.strip('-') in MENU_ITEMS]
+    orden = [(x.lstrip('-'), not x.startswith('-')) for x in guardado]
+    orden += [(k, True) for k in MENU_ITEMS if k not in [o[0] for o in orden]]
+    return [(k, v) for k, v in orden if not MENU_ITEMS[k][3] or user.role == 'admin']
+
+@app.context_processor
+def menu_lateral():
+    if not current_user.is_authenticated:
+        return {}
+    return {'menu_lateral': [(k, *MENU_ITEMS[k]) for k, visible in menu_de(current_user) if visible]}
+
+@app.route('/configuracion', methods=['GET', 'POST'])
+@login_required
+def configuracion():
+    if request.method == 'POST':
+        claves = request.form.getlist('orden')
+        visibles = set(request.form.getlist('visible'))
+        current_user.menu = ','.join(k if k in visibles else '-' + k for k in claves if k in MENU_ITEMS)[:300]
+        db.session.commit()
+        flash('Menú guardado', 'success')
+        return redirect(url_for('configuracion'))
+    items = [(k, MENU_ITEMS[k][0], MENU_ITEMS[k][1], v) for k, v in menu_de(current_user)]
+    return render_template('configuracion.html', items=items)
 
 # ====================== CHECK-IN DEL ALUMNO (DNI / QR) ======================
 

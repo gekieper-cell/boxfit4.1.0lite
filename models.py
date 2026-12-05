@@ -14,7 +14,8 @@ class User(UserMixin, db.Model):
     intentos_fallidos = db.Column(db.Integer, default=0)
     bloqueado_hasta = db.Column(db.DateTime)
     session_version = db.Column(db.Integer, default=0)  # al subirla se cierran todas las sesiones abiertas
-    ultimo_totp = db.Column(db.Integer)  # último paso TOTP usado, para no aceptar el mismo código dos veces
+    ultimo_totp = db.Column(db.Integer)
+    menu = db.Column(db.String(300))  # orden del menú lateral; un '-' adelante = oculto (ej.: 'inicio,alumnos,-tienda')  # último paso TOTP usado, para no aceptar el mismo código dos veces
     ventas = db.relationship('Venta', backref='usuario', lazy=True)
 
 class EventoSeguridad(db.Model):
