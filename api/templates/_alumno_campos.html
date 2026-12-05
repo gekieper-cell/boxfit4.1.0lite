@@ -1,5 +1,5 @@
 {# Campos compartidos por "Nuevo alumno" y "Editar alumno". Recibe `a` (alumno o None). #}
-{% set planes = ['2 clases por semana', '3 clases por semana', 'Libre', 'Personalizado'] %}
+{% set lista_planes = planes or [] %}
 {% set medios = ['Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta'] %}
 
 <div class="card mb-4">
@@ -16,6 +16,10 @@
         <div class="form-group">
             <label class="form-label" for="f-tel">Celular (con código de área, para WhatsApp)</label>
             <input id="f-tel" type="tel" name="telefono" value="{{ (a.telefono or '') if a else request.args.get('telefono', '') }}" placeholder="Ej.: 5492323123456">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="f-nac">Fecha de nacimiento (para saludarlo en su cumpleaños)</label>
+            <input id="f-nac" type="date" name="fecha_nacimiento" value="{{ a.fecha_nacimiento.strftime('%Y-%m-%d') if a and a.fecha_nacimiento else '' }}">
         </div>
     </div>
 </div>
@@ -39,14 +43,14 @@
     <div class="card-body grid grid-cols-1 md:grid-cols-2 gap-x-4">
         <div class="form-group">
             <label class="form-label" for="f-plan">Plan</label>
-            <select id="f-plan" name="tipo_clase">
+            <select id="f-plan" name="tipo_clase" onchange="const o=this.selectedOptions[0]; if (o && o.dataset.precio) document.getElementById('f-cuota').value = o.dataset.precio;">
                 <option value="">Elegí un plan</option>
-                {% for p in planes %}<option value="{{ p }}" {% if a and a.tipo_clase == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
-                {% if a and a.tipo_clase and a.tipo_clase not in planes %}<option value="{{ a.tipo_clase }}" selected>{{ a.tipo_clase }}</option>{% endif %}
+                {% for p in lista_planes %}<option value="{{ p.nombre }}" data-precio="{{ '%.0f'|format(p.precio or 0) }}" {% if a and a.tipo_clase == p.nombre %}selected{% endif %}>{{ p.nombre }} · ${{ '{:,.0f}'.format(p.precio or 0).replace(',', '.') }}</option>{% endfor %}
+                {% if a and a.tipo_clase and a.tipo_clase not in lista_planes|map(attribute='nombre')|list %}<option value="{{ a.tipo_clase }}" selected>{{ a.tipo_clase }}</option>{% endif %}
             </select>
         </div>
         <div class="form-group">
-            <label class="form-label" for="f-cuota">Cuota mensual ($)</label>
+            <label class="form-label" for="f-cuota">Cuota mensual ($) <span class="dato-2" style="display:inline">se completa con el plan</span></label>
             <input id="f-cuota" type="number" name="valor_cuota" value="{{ '%.0f'|format(a.valor_cuota or 0) if a else '15000' }}" min="0" step="1">
         </div>
         <div class="form-group">

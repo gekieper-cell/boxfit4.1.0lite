@@ -46,6 +46,27 @@
     </div>
 </form>
 
+<div class="card max-w-xl mt-6" id="planes">
+    <div class="card-header"><h3>Planes y precios</h3></div>
+    <div class="card-body">
+        <p class="text-sm text-gray-500 mb-4">Al cambiar el precio de un plan se actualiza la cuota de todos sus alumnos. Al dar de alta un alumno solo elegís el plan.</p>
+        {% for p in planes %}
+        <form method="POST" action="{{ url_for('guardar_plan') }}" class="flex flex-wrap gap-2 items-center mb-3">
+            <input type="hidden" name="id" value="{{ p.id }}">
+            <input name="nombre" value="{{ p.nombre }}" aria-label="Nombre del plan" style="flex:2; min-width:160px">
+            <input name="precio" type="number" min="0" step="1" value="{{ '%.0f'|format(p.precio or 0) }}" aria-label="Precio" style="flex:1; min-width:100px">
+            <button class="btn btn-outline btn-sm">Guardar</button>
+            <button class="btn btn-danger btn-sm" formaction="{{ url_for('eliminar_plan', id=p.id) }}" onclick="return confirm('¿Borrar el plan {{ p.nombre }}?')" aria-label="Borrar plan"><i class="fas fa-trash"></i></button>
+        </form>
+        {% endfor %}
+        <form method="POST" action="{{ url_for('guardar_plan') }}" class="flex flex-wrap gap-2 items-center mt-4 pt-4" style="border-top:1px solid var(--linea)">
+            <input name="nombre" placeholder="Nuevo plan (ej.: 1 clase por semana)" aria-label="Nombre del plan nuevo" style="flex:2; min-width:160px" required>
+            <input name="precio" type="number" min="0" step="1" placeholder="Precio" aria-label="Precio del plan nuevo" style="flex:1; min-width:100px" required>
+            <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Agregar</button>
+        </form>
+    </div>
+</div>
+
 <script>
 function mover(boton, dir) {
     const li = boton.closest('li');

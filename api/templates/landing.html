@@ -281,7 +281,7 @@ footer a { color: var(--blanco); }
           <h3>{{ p.nombre }}</h3>
           {% if p.descripcion %}<p>{{ p.descripcion }}</p>{% endif %}
           <div class="pie">
-            <span class="precio">{% if p.precio and p.precio > 0 %}${{ '{:,.0f}'.format(p.precio).replace(',', '.') }}{% else %}Consultá el precio{% endif %}</span>
+            <span class="precio">{% set mostrar_precio = p.precio_web if p.precio_web is not none else (p.categoria not in ['Bebidas', 'Snacks y barritas']) %}{% if p.precio and p.precio > 0 and mostrar_precio %}${{ '{:,.0f}'.format(p.precio).replace(',', '.') }}{% else %}Consultá el precio{% endif %}</span>
             {% if whatsapp %}<a href="{{ wa_prod }}" target="_blank" rel="noopener">Pedir</a>{% endif %}
           </div>
         </li>

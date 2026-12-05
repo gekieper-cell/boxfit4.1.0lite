@@ -57,4 +57,21 @@
         <a href="{{ url_for('alumnos') }}" class="btn btn-outline">Cancelar</a>
     </div>
 </form>
+
+<div class="card max-w-3xl mt-6">
+    <div class="card-header"><h3>Historial</h3></div>
+    <div class="lista-simple">
+        {% for cuando, tipo, texto, monto in historial %}
+        <div>
+            <span class="inicial" style="border:0; background:{{ {'pago': 'rgba(59,170,53,.12)', 'compra': 'rgba(240,88,42,.12)'}.get(tipo, 'var(--superficie-2)') }}">
+                <i class="fas {{ {'pago': 'fa-money-bill-wave', 'compra': 'fa-store'}.get(tipo, 'fa-user-check') }}" style="font-size:.85rem; color:{{ {'pago': 'var(--ok-tx)', 'compra': 'var(--guante-osc)'}.get(tipo, 'var(--tx-suave)') }}"></i>
+            </span>
+            <div style="flex:1; min-width:0"><b class="block truncate">{{ texto }}</b><span class="dato-2">{{ cuando.strftime('%d/%m/%Y') }}{% if cuando.hour or cuando.minute %} · {{ cuando.strftime('%H:%M') }}{% endif %}</span></div>
+            {% if monto %}<b style="white-space:nowrap">${{ '{:,.0f}'.format(monto).replace(',', '.') }}</b>{% endif %}
+        </div>
+        {% else %}
+        <div class="vacio-lista" style="display:block">Todavía no hay pagos, asistencias ni compras.</div>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

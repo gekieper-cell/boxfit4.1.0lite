@@ -7,7 +7,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, send_file, Response
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Alumno, Clase, AsistenciaClase, Producto, Venta, Pago, EventoSeguridad, Interesado
+from models import db, User, Alumno, Clase, AsistenciaClase, Producto, Venta, Pago, EventoSeguridad, Interesado, Plan
 from datetime import datetime, date, timedelta
 from sqlalchemy import func, or_, inspect, text
 from flask import session
@@ -185,6 +185,20 @@ with app.app_context():
         db.session.rollback()
         print(f">>> No se pudo agregar el sábado libre: {e}")
 
+    # Planes iniciales a partir de lo que ya tienen cargado los alumnos
+    try:
+        if Plan.query.count() == 0:
+            existentes = db.session.query(Alumno.tipo_clase, func.max(Alumno.valor_cuota)).filter(
+                Alumno.tipo_clase != None, Alumno.tipo_clase != '').group_by(Alumno.tipo_clase).all()
+            base = {'2 clases por semana': 12000, '3 clases por semana': 15000, 'Libre': 22000}
+            base.update({n: v or 0 for n, v in existentes})
+            for nombre, precio in base.items():
+                db.session.add(Plan(nombre=nombre[:50], precio=precio))
+            db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f">>> No se pudieron cargar los planes: {e}")
+
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 
@@ -262,6 +276,29 @@ def ultimos_movimientos(cantidad=12):
     total_hoy = sum(m['monto'] for m in movs if m['cuando'] >= hoy_ini)
     return {'lista': movs[:cantidad], 'total_hoy': total_hoy}
 
+def fecha_form(campo):
+    valor = request.form.get(campo)
+    try:
+        return datetime.strptime(valor, '%Y-%m-%d').date() if valor else None
+    except ValueError:
+        return None
+
+def historial_alumno(alumno, cantidad=25):
+    """Pagos, asistencias y compras del alumno en una sola línea de tiempo, de lo más nuevo a lo más viejo."""
+    items = [(p.creado or datetime.combine(p.fecha, datetime.min.time()), 'pago', f'Pagó la cuota · {p.metodo}', p.monto)
+             for p in alumno.pagos[:cantidad]]
+    items += [(datetime.combine(a.fecha, datetime.min.time()), 'asistencia',
+               f'Vino a {a.clase_rel.nombre} ({a.clase_rel.hora})' if a.clase_rel else 'Vino a clase', None)
+              for a in sorted(alumno.asistencias, key=lambda a: a.fecha, reverse=True)[:cantidad]]
+    items += [(v.fecha, 'compra', f'Compró {v.cantidad} × {v.producto_nombre}', v.monto)
+              for v in Venta.query.filter_by(alumno_id=alumno.id).order_by(Venta.fecha.desc()).limit(cantidad).all()]
+    return sorted(items, key=lambda x: x[0], reverse=True)[:cantidad]
+
+def cumpleanos_hoy():
+    hoy = date.today()
+    return [a for a in Alumno.query.filter(Alumno.activo == True, Alumno.fecha_nacimiento != None).all()
+            if (a.fecha_nacimiento.month, a.fecha_nacimiento.day) == (hoy.month, hoy.day)]
+
 def dashboard():
     hoy = date.today()
     fecha_alerta = hoy + timedelta(days=7)
@@ -303,6 +340,7 @@ def dashboard():
         'clases_hoy': clases_hoy,
         'ultimos_alumnos': ultimos_alumnos,
         'productos': productos,
+        'cumpleanos': cumpleanos_hoy(),
         'movimientos': ultimos_movimientos(),
         'rapidos': Producto.query.filter_by(rapido=True).order_by(Producto.nombre).all(),
         'alumnos_activos': Alumno.query.filter_by(activo=True).order_by(Alumno.nombre).all(),
@@ -624,6 +662,7 @@ def nuevo_alumno():
             tipo_clase=request.form.get('tipo_clase'),
             valor_cuota=float(valor_cuota),
             forma_pago=request.form.get('forma_pago'),
+            fecha_nacimiento=fecha_form('fecha_nacimiento'),
             clases_totales=int(clases_totales),
             clases_restantes=int(clases_totales),
             activo=True,
@@ -640,7 +679,7 @@ def nuevo_alumno():
 
         return redirect(url_for('alumnos'))
 
-    return render_template('nuevo_alumno.html')
+    return render_template('nuevo_alumno.html', planes=Plan.query.order_by(Plan.precio).all())
 
 @app.route('/alumno/editar/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -662,6 +701,7 @@ def editar_alumno(id):
         if clases_totales:
             alumno.clases_totales = int(clases_totales)
         alumno.notas = request.form.get('notas')
+        alumno.fecha_nacimiento = fecha_form('fecha_nacimiento')
 
         if request.form.get('dar_baja'):
             alumno.activo = False
@@ -678,7 +718,7 @@ def editar_alumno(id):
 
         return redirect(url_for('alumnos'))
 
-    return render_template('editar_alumno.html', alumno=alumno)
+    return render_template('editar_alumno.html', alumno=alumno, planes=Plan.query.order_by(Plan.precio).all(), historial=historial_alumno(alumno))
 
 @app.route('/alumno/eliminar/<int:id>', methods=['POST'])
 @login_required
@@ -769,8 +809,15 @@ def pagos():
         por_metodo[p.metodo] = por_metodo.get(p.metodo, 0) + p.monto
     deudores = Alumno.query.filter(Alumno.activo == True, Alumno.estado == 'activo', Alumno.fecha_vencimiento < date.today()) \
         .order_by(Alumno.fecha_vencimiento).all()
+    # Caja de hoy: cuotas y ventas del día por medio de pago
+    hoy_ini = datetime.combine(date.today(), datetime.min.time())
+    caja = {}
+    for p in Pago.query.filter(Pago.fecha == date.today()).all():
+        caja.setdefault(p.metodo or 'Efectivo', [0, 0])[0] += p.monto
+    for v in Venta.query.filter(Venta.fecha >= hoy_ini).all():
+        caja.setdefault(v.metodo or 'Efectivo', [0, 0])[1] += v.monto
     return render_template('pagos.html', pagos=lista, total=sum(por_metodo.values()), por_metodo=por_metodo,
-                           mes=inicio.strftime('%Y-%m'), deudores=deudores, hoy=date.today())
+                           mes=inicio.strftime('%Y-%m'), deudores=deudores, hoy=date.today(), caja=caja)
 
 @app.route('/pagos/exportar')
 @login_required
@@ -991,7 +1038,48 @@ def configuracion():
         flash('Menú guardado', 'success')
         return redirect(url_for('configuracion'))
     items = [(k, MENU_ITEMS[k][0], MENU_ITEMS[k][1], v) for k, v in menu_de(current_user)]
-    return render_template('configuracion.html', items=items)
+    return render_template('configuracion.html', items=items, planes=Plan.query.order_by(Plan.precio).all())
+
+@app.route('/plan/guardar', methods=['POST'])
+@login_required
+def guardar_plan():
+    if current_user.role != 'admin':
+        flash('Solo un administrador puede cambiar los planes', 'danger')
+        return redirect(url_for('configuracion'))
+    nombre = (request.form.get('nombre') or '').strip()[:50]
+    try:
+        precio = max(0, float(request.form.get('precio') or 0))
+    except ValueError:
+        precio = 0
+    plan = Plan.query.get(int(request.form['id'])) if (request.form.get('id') or '').isdigit() else None
+    if not nombre:
+        flash('El plan necesita un nombre', 'danger')
+    elif plan:
+        # Los alumnos del plan lo siguen: toman el nombre y el precio nuevos
+        n = Alumno.query.filter_by(tipo_clase=plan.nombre).update({'tipo_clase': nombre, 'valor_cuota': precio})
+        plan.nombre, plan.precio = nombre, precio
+        db.session.commit()
+        flash(f'Plan actualizado. Se cambió la cuota de {n} alumno(s).', 'success')
+    elif Plan.query.filter_by(nombre=nombre).first():
+        flash('Ya existe un plan con ese nombre', 'danger')
+    else:
+        db.session.add(Plan(nombre=nombre, precio=precio))
+        db.session.commit()
+        flash('Plan agregado', 'success')
+    return redirect(url_for('configuracion') + '#planes')
+
+@app.route('/plan/<int:id>/eliminar', methods=['POST'])
+@login_required
+def eliminar_plan(id):
+    if current_user.role == 'admin':
+        plan = Plan.query.get_or_404(id)
+        if Alumno.query.filter_by(tipo_clase=plan.nombre, activo=True).count():
+            flash('Ese plan tiene alumnos activos: cambiales el plan antes de borrarlo', 'danger')
+        else:
+            db.session.delete(plan)
+            db.session.commit()
+            flash('Plan eliminado', 'success')
+    return redirect(url_for('configuracion') + '#planes')
 
 # ====================== CHECK-IN DEL ALUMNO (DNI / QR) ======================
 
@@ -1034,7 +1122,7 @@ def checkin():
             clase = clase_para_checkin(datetime.now())
             if not clase:
                 resultado = {'tipo': 'error', 'texto': f'Hola {alumno.nombre.split()[0]}, ahora no hay ninguna clase en la grilla.'}
-            elif 'plan libre' in (clase.nombre or '').lower() and (alumno.tipo_clase or '').lower() != 'libre':
+            elif 'plan libre' in (clase.nombre or '').lower() and 'libre' not in (alumno.tipo_clase or '').lower():
                 resultado = {'tipo': 'error', 'texto': f'Hola {alumno.nombre.split()[0]}, el sábado libre es solo para quienes tienen el plan Libre. Consultá con el profe.'}
             else:
                 ya = AsistenciaClase.query.filter_by(alumno_id=alumno.id, clase_id=clase.id, fecha=date.today()).first()
@@ -1074,7 +1162,8 @@ def nuevo_producto():
             precio=float(request.form.get('precio') or 0),
             stock=int(request.form.get('stock') or 0),
             publicado=bool(request.form.get('publicado')),
-            rapido=bool(request.form.get('rapido'))
+            rapido=bool(request.form.get('rapido')),
+            precio_web=bool(request.form.get('precio_web'))
         )
         db.session.add(producto)
         db.session.commit()
@@ -1096,6 +1185,7 @@ def editar_producto(id):
     p.stock = int(request.form.get('stock') or 0)
     p.publicado = bool(request.form.get('publicado'))
     p.rapido = bool(request.form.get('rapido'))
+    p.precio_web = bool(request.form.get('precio_web'))
     db.session.commit()
     flash(f'{p.nombre} guardado', 'success')
     return redirect(url_for('listar_ventas'))
@@ -1151,6 +1241,7 @@ def venta_rapida():
             monto=producto.precio * cantidad,
             fecha=datetime.now(),
             usuario_id=current_user.id,
+            metodo=request.form.get('metodo') if request.form.get('metodo') in ('Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta') else 'Efectivo',
             alumno_id=int(request.form['alumno_id']) if (request.form.get('alumno_id') or '').isdigit() else None
         )
         producto.stock -= cantidad

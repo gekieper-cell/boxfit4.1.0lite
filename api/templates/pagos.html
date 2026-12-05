@@ -15,6 +15,25 @@
     </form>
 </div>
 
+<div class="card mb-6">
+    <div class="card-header flex justify-between items-center">
+        <h3>Caja de hoy</h3>
+        <span class="text-sm">Total: <b>{{ plata(caja.values()|map('sum')|sum) }}</b></span>
+    </div>
+    <div class="overflow-x-auto">
+        <table>
+            <thead><tr><th>Medio</th><th>Cuotas</th><th>Ventas</th><th>Total</th></tr></thead>
+            <tbody>
+            {% for medio, montos in caja|dictsort %}
+            <tr><td><b>{{ medio }}</b></td><td>{{ plata(montos[0]) }}</td><td>{{ plata(montos[1]) }}</td><td><b>{{ plata(montos[0] + montos[1]) }}</b></td></tr>
+            {% else %}
+            <tr><td colspan="4" class="vacio-lista">Hoy todavía no entró plata.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="kpi">
         <small>Total cobrado en el mes</small>

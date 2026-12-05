@@ -90,7 +90,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
     <div class="card lg:col-span-3">
         <div class="card-header"><h3>Para hacer hoy</h3></div>
-        {% set hay_pendientes = stats.deudores or stats.interesados_nuevos or stats.en_riesgo or stats.alumnos_alerta or stats.vencen_ya %}
+        {% set hay_pendientes = stats.deudores or stats.interesados_nuevos or stats.en_riesgo or stats.alumnos_alerta or stats.vencen_ya or stats.cumpleanos %}
 
         {% if stats.deudores %}
         <section class="pendiente">
@@ -122,6 +122,19 @@
                 <span class="inicial">{{ a.nombre[:1] }}</span>
                 <div><b class="block truncate">{{ a.nombre }}</b><span class="dato-2">{{ a.tipo_clase or 'Mensual' }}</span></div>
                 {% if a.telefono %}<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="{{ wa(a.telefono, 'Hola ' ~ a.nombre ~ ', te extrañamos en el club. ¿Venís esta semana?') }}"><i class="fab fa-whatsapp"></i> Escribir</a>{% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if stats.cumpleanos %}
+        <section class="pendiente">
+            <h4><span class="num" style="background:var(--guante)">{{ stats.cumpleanos|length }}</span> Cumplen años hoy</h4>
+            {% for a in stats.cumpleanos %}
+            <div class="fila">
+                <span class="inicial"><i class="fas fa-cake-candles" style="font-size:.85rem; color:var(--guante-osc)"></i></span>
+                <div><b class="block truncate">{{ a.nombre }}</b><span class="dato-2">Cumple {{ hoy.year - a.fecha_nacimiento.year }}</span></div>
+                {% if a.telefono %}<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="{{ wa(a.telefono, '¡Feliz cumpleaños ' ~ a.nombre.split()[0] ~ '! Que lo pases genial. Te esperamos en el club.') }}"><i class="fab fa-whatsapp"></i> Saludar</a>{% endif %}
             </div>
             {% endfor %}
         </section>
@@ -271,6 +284,10 @@
                             {% for a in stats.alumnos_activos %}<option value="{{ a.id }}">{{ a.nombre }}</option>{% endfor %}
                         </select>
                     </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="v-medio">Medio de pago</label>
+                    <select id="v-medio" name="metodo">{% for m in ['Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta'] %}<option>{{ m }}</option>{% endfor %}</select>
                 </div>
                 <button type="submit" class="btn btn-primary w-full">Registrar venta</button>
             </form>

@@ -28,6 +28,13 @@ class EventoSeguridad(db.Model):
     usuario = db.Column(db.String(50))
     detalle = db.Column(db.String(300))
 
+class Plan(db.Model):
+    """Plan con precio fijo; al cambiar el precio se actualiza la cuota de los alumnos del plan."""
+    __tablename__ = 'planes'
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(50), unique=True, nullable=False)
+    precio = db.Column(db.Float, default=0)
+
 class Interesado(db.Model):
     """Persona que pidió la clase gratis (desde la web o cargada a mano) y todavía no es alumno."""
     __tablename__ = 'interesados'
@@ -61,6 +68,7 @@ class Alumno(db.Model):
     fecha_baja = db.Column(db.Date)
     motivo_baja = db.Column(db.String(200))
     notas = db.Column(db.Text)
+    fecha_nacimiento = db.Column(db.Date)
     asistencia = db.Column(db.Integer, default=0)
     clases_totales = db.Column(db.Integer, default=0)
     clases_restantes = db.Column(db.Integer, default=0)
@@ -117,7 +125,8 @@ class Producto(db.Model):
     descripcion = db.Column(db.String(200))
     publicado = db.Column(db.Boolean, default=True)  # se muestra en la tienda de la web
     categoria = db.Column(db.String(30), default='Equipamiento')
-    rapido = db.Column(db.Boolean, default=False)  # aparece como botón de venta rápida en Inicio
+    rapido = db.Column(db.Boolean, default=False)
+    precio_web = db.Column(db.Boolean, default=True)  # mostrar el precio en la tienda de la web  # aparece como botón de venta rápida en Inicio
     ventas = db.relationship('Venta', backref='producto_rel', lazy=True)
 
 class Venta(db.Model):
@@ -130,4 +139,5 @@ class Venta(db.Model):
     fecha = db.Column(db.DateTime, default=datetime.now)
     usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     alumno_id = db.Column(db.Integer, db.ForeignKey('alumnos.id'))  # a quién se le vendió (opcional)
+    metodo = db.Column(db.String(30), default='Efectivo')
     alumno = db.relationship('Alumno')
