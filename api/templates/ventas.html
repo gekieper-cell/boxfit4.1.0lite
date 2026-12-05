@@ -21,14 +21,14 @@
     <div class="overflow-x-auto">
         <table>
             <thead>
-                <tr><th>Producto</th><th>Precio ($)</th><th>Stock</th><th>En la web</th><th></th></tr>
+                <tr><th>Producto</th><th>Precio ($)</th><th>Stock</th><th>En la web</th><th>Venta rápida</th><th></th></tr>
             </thead>
             <tbody>
                 {% for p in catalogo %}
                 <tr>
-                    <td colspan="5" style="padding:0">
+                    <td colspan="6" style="padding:0">
                         <form method="POST" action="{{ url_for('editar_producto', id=p.id) }}" class="grid items-center gap-3 p-3"
-                              style="grid-template-columns: minmax(220px,2fr) 120px 90px 90px auto; min-width: 720px;">
+                              style="grid-template-columns: minmax(220px,2fr) 120px 90px 90px 110px auto; min-width: 830px;">
                             <div>
                                 <input type="text" name="nombre" value="{{ p.nombre }}" required aria-label="Nombre">
                                 <input type="text" name="descripcion" value="{{ p.descripcion or '' }}" placeholder="Descripción corta (opcional)" aria-label="Descripción" class="mt-2" style="font-size:.82rem">
@@ -42,6 +42,7 @@
                             </div>
                             <input type="number" name="stock" value="{{ p.stock or 0 }}" min="0" aria-label="Stock">
                             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="publicado" value="1" {% if p.publicado is not false %}checked{% endif %}> Sí</label>
+                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="rapido" value="1" {% if p.rapido %}checked{% endif %}> En Inicio</label>
                             <div class="flex gap-2 justify-end">
                                 <button type="submit" class="btn btn-outline btn-sm"><i class="fas fa-floppy-disk"></i> Guardar</button>
                                 <button type="submit" formaction="{{ url_for('eliminar_producto', id=p.id) }}" class="btn btn-danger btn-sm"
@@ -51,7 +52,7 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="5" class="text-gray-500">Todavía no hay productos. Agregá el primero con "Agregar producto".</td></tr>
+                <tr><td colspan="6" class="text-gray-500">Todavía no hay productos. Agregá el primero con "Agregar producto".</td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -143,7 +144,8 @@
                         <input type="number" name="stock" min="0" value="0" class="form-control">
                     </div>
                 </div>
-                <label class="flex items-center gap-2 text-sm mb-4"><input type="checkbox" name="publicado" value="1" checked> Mostrar en la web</label>
+                <label class="flex items-center gap-2 text-sm mb-2"><input type="checkbox" name="publicado" value="1" checked> Mostrar en la web</label>
+                <label class="flex items-center gap-2 text-sm mb-4"><input type="checkbox" name="rapido" value="1"> Botón de venta rápida en Inicio</label>
                 <button type="submit" class="btn btn-primary w-full">Agregar producto</button>
             </form>
         </div>

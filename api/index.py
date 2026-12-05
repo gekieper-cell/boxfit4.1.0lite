@@ -250,6 +250,7 @@ def dashboard():
         'clases_hoy': clases_hoy,
         'ultimos_alumnos': ultimos_alumnos,
         'productos': productos,
+        'rapidos': Producto.query.filter_by(rapido=True).order_by(Producto.nombre).all(),
         'alumnos_activos': Alumno.query.filter_by(activo=True).order_by(Alumno.nombre).all(),
         'alumnos_pausados': alumnos_pausados,
         'cobrado_mes': cobrado_mes,
@@ -920,7 +921,8 @@ def nuevo_producto():
             categoria=request.form.get('categoria') if request.form.get('categoria') in CATEGORIAS_PRODUCTO else 'Otros',
             precio=float(request.form.get('precio') or 0),
             stock=int(request.form.get('stock') or 0),
-            publicado=bool(request.form.get('publicado'))
+            publicado=bool(request.form.get('publicado')),
+            rapido=bool(request.form.get('rapido'))
         )
         db.session.add(producto)
         db.session.commit()
@@ -941,6 +943,7 @@ def editar_producto(id):
     p.precio = float(request.form.get('precio') or 0)
     p.stock = int(request.form.get('stock') or 0)
     p.publicado = bool(request.form.get('publicado'))
+    p.rapido = bool(request.form.get('rapido'))
     db.session.commit()
     flash(f'{p.nombre} guardado', 'success')
     return redirect(url_for('listar_ventas'))

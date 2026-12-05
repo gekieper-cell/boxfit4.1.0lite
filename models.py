@@ -115,6 +115,7 @@ class Producto(db.Model):
     descripcion = db.Column(db.String(200))
     publicado = db.Column(db.Boolean, default=True)  # se muestra en la tienda de la web
     categoria = db.Column(db.String(30), default='Equipamiento')
+    rapido = db.Column(db.Boolean, default=False)  # aparece como botón de venta rápida en Inicio
     ventas = db.relationship('Venta', backref='producto_rel', lazy=True)
 
 class Venta(db.Model):

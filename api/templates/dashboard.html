@@ -40,7 +40,7 @@
     </div>
 </div>
 <script>
-function abrirVenta() { const m = document.getElementById('modalVenta'); m.classList.remove('hidden'); m.classList.add('flex'); }
+function abrirVenta(id) { if (id) document.getElementById('v-prod').value = id; const m = document.getElementById('modalVenta'); m.classList.remove('hidden'); m.classList.add('flex'); }
 function cerrarVenta() { const m = document.getElementById('modalVenta'); m.classList.add('hidden'); m.classList.remove('flex'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVenta(); });
 </script>
@@ -76,6 +76,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVenta(
 .pasos .hecho span { color: var(--tx-tenue); text-decoration: line-through; }
 .pasos a { margin-left: auto; font-weight: 600; font-size: .85rem; }
 
+.rapidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.rapido { display: grid; gap: 2px; text-align: left; padding: 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie); cursor: pointer; font: inherit; color: var(--tx); transition: border-color .15s ease; }
+.rapido:hover:not(:disabled) { border-color: var(--verde); }
+.rapido span { font-weight: 800; }
+.rapido small { color: var(--tx-suave); font-size: .78rem; }
+.rapido small.sin { color: var(--rojo-tx); }
+.rapido:disabled { opacity: .55; cursor: not-allowed; }
 .mes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 @media (max-width: 1100px) { .atajos { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .mes { grid-template-columns: 1fr; } .atajo small { display: none; } }
@@ -192,6 +199,31 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVenta(
             <div class="vacio-lista" style="display:block">Hoy no hay clases.<br><a href="{{ url_for('clases') }}" class="underline">Ver la grilla</a></div>
             {% endfor %}
         </div>
+    </div>
+</div>
+
+<div class="card mb-6">
+    <div class="card-header flex justify-between items-center">
+        <h3>Venta rápida</h3>
+        <a href="{{ url_for('listar_ventas') }}" class="text-sm text-gray-400 hover:text-gray-900">Elegir productos y stock</a>
+    </div>
+    <div class="card-body">
+        {% if stats.rapidos %}
+        <div class="rapidos">
+            {% for p in stats.rapidos %}
+            <button type="button" class="rapido" {% if not p.stock %}disabled{% endif %} onclick="abrirVenta({{ p.id }})">
+                <b>{{ p.nombre }}</b>
+                <span>{{ plata(p.precio) if p.precio else 'Sin precio' }}</span>
+                <small class="{{ 'sin' if not p.stock }}">{{ 'Quedan ' ~ p.stock if p.stock else 'Sin stock' }}</small>
+            </button>
+            {% endfor %}
+        </div>
+        {% else %}
+        <ul class="pasos">
+            <li><span class="marca"><i class="fas fa-check"></i></span><span>Marcá en Tienda y ventas los productos que más vendés (agua, barritas, vendas) con "En Inicio" y cargales stock.</span>
+                <a href="{{ url_for('listar_ventas') }}" style="color:var(--guante-osc)">Elegir</a></li>
+        </ul>
+        {% endif %}
     </div>
 </div>
 
