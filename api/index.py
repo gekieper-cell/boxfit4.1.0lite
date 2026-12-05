@@ -17,7 +17,7 @@ import qrcode
 import qrcode.image.svg
 
 # Horario de Argentina para "hoy", vencimientos y asistencia (Vercel corre en UTC)
-os.environ.setdefault('TZ', 'America/Argentina/Buenos_Aires')
+os.environ['TZ'] = 'America/Argentina/Buenos_Aires'  # se fuerza: Vercel ya define TZ=UTC
 if hasattr(__import__('time'), 'tzset'):
     __import__('time').tzset()
 
