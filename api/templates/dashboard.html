@@ -1,50 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Inicio
-<div id="modalVenta" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this)cerrarVenta()">
-    <div class="card w-full max-w-md">
-        <div class="card-header flex justify-between items-center">
-            <h3>Vender producto</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="cerrarVenta()" aria-label="Cerrar">&times;</button>
-        </div>
-        <div class="card-body">
-            {% if stats.productos %}
-            <form method="POST" action="{{ url_for('venta_rapida') }}">
-                <div class="form-group">
-                    <label class="form-label" for="v-prod">Producto</label>
-                    <select id="v-prod" name="producto_id" required>
-                        <option value="">Elegí un producto</option>
-                        {% for p in stats.productos|sort(attribute='nombre') %}
-                        <option value="{{ p.id }}">{{ p.nombre }} · {{ plata(p.precio) }} (quedan {{ p.stock }})</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="form-group">
-                        <label class="form-label" for="v-cant">Cantidad</label>
-                        <input id="v-cant" type="number" name="cantidad" value="1" min="1">
-                    </div>
-                    <div class="form-group col-span-2">
-                        <label class="form-label" for="v-alu">Alumno (opcional)</label>
-                        <select id="v-alu" name="alumno_id">
-                            <option value="">Sin alumno</option>
-                            {% for a in stats.alumnos_activos %}<option value="{{ a.id }}">{{ a.nombre }}</option>{% endfor %}
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary w-full">Registrar venta</button>
-            </form>
-            {% else %}
-            <p class="text-sm text-gray-500">No hay productos con stock. Cargalos en <a href="{{ url_for('listar_ventas') }}" class="underline">Tienda y ventas</a>.</p>
-            {% endif %}
-        </div>
-    </div>
-</div>
-<script>
-function abrirVenta(id) { if (id) document.getElementById('v-prod').value = id; const m = document.getElementById('modalVenta'); m.classList.remove('hidden'); m.classList.add('flex'); }
-function cerrarVenta() { const m = document.getElementById('modalVenta'); m.classList.add('hidden'); m.classList.remove('flex'); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVenta(); });
-</script>
-{% endblock %}
+{% block title %}Inicio{% endblock %}
 
 {% macro plata(n) %}${{ "{:,.0f}".format(n or 0).replace(',', '.') }}{% endmacro %}
 {% macro wa(tel, texto) %}https://wa.me/{{ tel|replace(' ', '')|replace('-', '')|replace('+', '') }}?text={{ texto|urlencode }}{% endmacro %}
@@ -271,4 +226,48 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVenta(
         <span class="nota">de los alumnos activos</span>
     </a>
 </div>
+<div id="modalVenta" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this)cerrarVenta()">
+    <div class="card w-full max-w-md">
+        <div class="card-header flex justify-between items-center">
+            <h3>Vender producto</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cerrarVenta()" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="card-body">
+            {% if stats.productos %}
+            <form method="POST" action="{{ url_for('venta_rapida') }}">
+                <div class="form-group">
+                    <label class="form-label" for="v-prod">Producto</label>
+                    <select id="v-prod" name="producto_id" required>
+                        <option value="">Elegí un producto</option>
+                        {% for p in stats.productos|sort(attribute='nombre') %}
+                        <option value="{{ p.id }}">{{ p.nombre }} · {{ plata(p.precio) }} (quedan {{ p.stock }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="form-group">
+                        <label class="form-label" for="v-cant">Cantidad</label>
+                        <input id="v-cant" type="number" name="cantidad" value="1" min="1">
+                    </div>
+                    <div class="form-group col-span-2">
+                        <label class="form-label" for="v-alu">Alumno (opcional)</label>
+                        <select id="v-alu" name="alumno_id">
+                            <option value="">Sin alumno</option>
+                            {% for a in stats.alumnos_activos %}<option value="{{ a.id }}">{{ a.nombre }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-full">Registrar venta</button>
+            </form>
+            {% else %}
+            <p class="text-sm text-gray-500">No hay productos con stock. Cargalos en <a href="{{ url_for('listar_ventas') }}" class="underline">Tienda y ventas</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+function abrirVenta(id) { if (id) document.getElementById('v-prod').value = id; const m = document.getElementById('modalVenta'); m.classList.remove('hidden'); m.classList.add('flex'); }
+function cerrarVenta() { const m = document.getElementById('modalVenta'); m.classList.add('hidden'); m.classList.remove('flex'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVenta(); });
+</script>
 {% endblock %}
