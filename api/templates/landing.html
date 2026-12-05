@@ -187,6 +187,7 @@ footer a { color: var(--blanco); }
       {% if productos %}<li><a href="#tienda">Tienda</a></li>{% endif %}
       <li><a href="#preguntas">Preguntas</a></li>
       <li><a href="{{ wa_link }}" {% if whatsapp %}target="_blank" rel="noopener"{% endif %}>Clase gratis</a></li>
+      <li><a href="{{ url_for('login') }}" rel="nofollow">Iniciar sesión</a></li>
     </ul>
   </nav>
 </header>
