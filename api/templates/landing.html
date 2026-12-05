@@ -110,6 +110,15 @@ img { max-width: 100%; display: block; }
 .tienda a { text-decoration: none; font-weight: 800; text-transform: uppercase; font-size: .9rem; background: var(--negro); color: var(--blanco); padding: 10px 16px; transition: background .15s ease; }
 .tienda a:hover { background: var(--guante); }
 
+/* ---------- Pedido de clase gratis ---------- */
+.pedido { max-width: 420px; margin: 40px auto 0; background: rgba(0,0,0,.55); padding: 24px; text-align: left; display: grid; gap: 8px; }
+.pedido-titulo { font-weight: 800; font-size: 1.1rem; margin: 0 0 6px !important; }
+.pedido label { font-size: .9rem; font-weight: 600; }
+.pedido input { font: inherit; padding: 12px; border: 0; }
+.pedido button { margin-top: 8px; font: inherit; font-weight: 800; text-transform: uppercase; padding: 14px; border: 0; background: var(--guante); color: var(--blanco); cursor: pointer; }
+.pedido-ok { background: #1f7a1f; padding: 10px; margin: 0 !important; }
+.pedido-error { background: #8a1c1c; padding: 10px; margin: 0 !important; }
+
 /* ---------- Preguntas ---------- */
 .preguntas { max-width: 820px; }
 .preguntas details { border-top: 1px solid #D9D9D9; }
@@ -307,6 +316,15 @@ footer a { color: var(--blanco); }
       <h2 class="titulo">Subite al ring</h2>
       <p>La primera clase es gratis. Traé ropa cómoda, agua y ganas de moverte.</p>
       <a class="boton" href="{{ wa_link }}" {% if whatsapp %}target="_blank" rel="noopener"{% endif %}>{{ icono_wa() }} Reservar mi clase gratis</a>
+      <form class="pedido" id="clase-gratis" method="POST" action="{{ url_for('pedir_clase_gratis') }}">
+        <p class="pedido-titulo">¿Preferís que te escribamos nosotros?</p>
+        {% if request.args.get('pedido') == 'ok' %}<p class="pedido-ok" role="status">Listo, te escribimos por WhatsApp para coordinar tu clase.</p>
+        {% elif request.args.get('pedido') == 'error' %}<p class="pedido-error" role="alert">Revisá tu nombre y un celular de al menos 8 números.</p>{% endif %}
+        <label for="p-nombre">Nombre</label><input id="p-nombre" name="nombre" required maxlength="100" autocomplete="name">
+        <label for="p-tel">Celular</label><input id="p-tel" name="telefono" type="tel" required minlength="8" maxlength="30" autocomplete="tel" placeholder="2323 123456">
+        <input name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <button type="submit">Quiero mi clase gratis</button>
+      </form>
     </div>
   </section>
 </main>

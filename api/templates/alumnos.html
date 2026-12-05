@@ -9,7 +9,7 @@
 .filtros a:hover { color: var(--tx); }
 .filtros a.on { background: var(--superficie-2); color: var(--tx); box-shadow: 0 0 0 1px var(--linea); }
 .buscador { position: relative; min-width: 240px; flex: 1; max-width: 340px; }
-.buscador i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #6B6B73; font-size: .85rem; }
+.buscador i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--tx-tenue); font-size: .85rem; }
 .main-content .buscador input { padding-left: 34px; }
 
 /* Lista de alumnos: tabla en escritorio, tarjetas en celular */
@@ -17,18 +17,18 @@
 .fila { display: grid; grid-template-columns: minmax(200px, 2.2fr) 1.3fr 1.2fr 80px 100px 190px; gap: 16px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--linea); }
 .fila:last-child { border-bottom: 0; }
 .fila.cabeza { color: var(--tx-suave); font-size: .78rem; font-weight: 700; padding-top: 12px; padding-bottom: 12px; }
-.fila:not(.cabeza):hover { background: rgba(255,255,255,.02); }
+.fila:not(.cabeza):hover { background: rgba(60,41,56,.03); }
 .persona { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .inicial { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--superficie-2); border: 1px solid var(--linea); text-transform: uppercase; }
 .persona b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dato-2 { display: block; color: var(--tx-suave); font-size: .82rem; }
-.vence-mal { color: #FCA5A5; font-weight: 600; }
+.vence-mal { color: var(--rojo-tx); font-weight: 600; }
 .numero { font-weight: 800; font-variant-numeric: tabular-nums; }
 .estado { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
 .estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.e-ok { background: rgba(34,197,94,.12); color: #86EFAC; }
-.e-deuda { background: rgba(224,52,43,.15); color: #FCA5A5; }
-.e-pausa { background: rgba(245,158,11,.14); color: #FCD34D; }
+.e-ok { background: rgba(34,197,94,.12); color: var(--ok-tx); }
+.e-deuda { background: rgba(224,52,43,.15); color: var(--rojo-tx); }
+.e-pausa { background: rgba(245,158,11,.14); color: var(--aviso-tx); }
 .e-baja { background: var(--superficie-2); color: var(--tx-suave); }
 .acciones { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
 .mas { position: relative; }
@@ -36,8 +36,8 @@
 .mas summary::-webkit-details-marker { display: none; }
 .mas .menu-acc { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 200px; background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 10px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
 .menu-acc button, .menu-acc a { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; background: none; border: 0; color: var(--tx); font-size: .88rem; text-align: left; cursor: pointer; text-decoration: none; }
-.menu-acc button:hover, .menu-acc a:hover { background: rgba(255,255,255,.06); }
-.menu-acc .peligro { color: #FCA5A5; }
+.menu-acc button:hover, .menu-acc a:hover { background: rgba(60,41,56,.06); }
+.menu-acc .peligro { color: var(--rojo-tx); }
 .vacio-lista { padding: 48px 20px; text-align: center; color: var(--tx-suave); }
 
 @media (max-width: 900px) {
@@ -73,6 +73,7 @@
         <a href="{{ url_for('alumnos') }}" class="{% if not filtro_actual %}on{% endif %}">Todos</a>
         <a href="{{ url_for('alumnos', filtro='deudores') }}" class="{% if filtro_actual == 'deudores' %}on{% endif %}">Con deuda</a>
         <a href="{{ url_for('alumnos', filtro='vencimientos') }}" class="{% if filtro_actual == 'vencimientos' %}on{% endif %}">Vencen pronto</a>
+        <a href="{{ url_for('alumnos', filtro='riesgo') }}" class="{% if filtro_actual == 'riesgo' %}on{% endif %}">No vienen</a>
         <a href="{{ url_for('alumnos', filtro='pausados') }}" class="{% if filtro_actual == 'pausados' %}on{% endif %}">Pausados</a>
         <a href="{{ url_for('alumnos', filtro='bajas') }}" class="{% if filtro_actual == 'bajas' %}on{% endif %}">Bajas</a>
     </nav>

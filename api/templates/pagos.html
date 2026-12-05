@@ -42,7 +42,7 @@
             <span class="inicial">{{ a.nombre[:1] }}</span>
             <div style="flex:1; min-width:160px">
                 <b>{{ a.nombre }}</b>
-                <span class="dato-2">Venció el {{ a.fecha_vencimiento.strftime('%d/%m') }} · <span style="color:#FCA5A5">{{ dias_atraso }} día{{ '' if dias_atraso == 1 else 's' }} de atraso</span></span>
+                <span class="dato-2">Venció el {{ a.fecha_vencimiento.strftime('%d/%m') }} · <span style="color:var(--rojo-tx)">{{ dias_atraso }} día{{ '' if dias_atraso == 1 else 's' }} de atraso</span></span>
             </div>
             <span style="font-weight:700">{{ plata(a.valor_cuota) }}</span>
             <div class="flex gap-2">

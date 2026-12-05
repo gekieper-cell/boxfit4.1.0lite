@@ -34,6 +34,14 @@
 </a>
 {% endif %}
 
+{% if stats.interesados_nuevos > 0 %}
+<a href="{{ url_for('interesados') }}" class="aviso aviso-amarillo">
+    <i class="fas fa-user-plus ico"></i>
+    <div><b>{{ stats.interesados_nuevos }} interesado{{ '' if stats.interesados_nuevos == 1 else 's' }} nuevo{{ '' if stats.interesados_nuevos == 1 else 's' }} pidieron la clase gratis</b><br><span>Escribiles hoy: es cuando más chances hay de que vengan.</span></div>
+    <span class="ir">Ver interesados</span>
+</a>
+{% endif %}
+
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 mb-4">
     <a href="{{ url_for('alumnos') }}" class="kpi">
         <small>Alumnos activos</small>
@@ -47,7 +55,7 @@
     </a>
     <a href="{{ url_for('alumnos', filtro='deudores') }}" class="kpi">
         <small>Con deuda</small>
-        <strong style="color:{{ '#FCA5A5' if stats.alumnos_vencidos else 'inherit' }}">{{ stats.alumnos_vencidos }}</strong>
+        <strong style="color:{{ 'var(--rojo-tx)' if stats.alumnos_vencidos else 'inherit' }}">{{ stats.alumnos_vencidos }}</strong>
         <span class="nota">{{ stats.pct_al_dia }}% al día</span>
     </a>
     <a href="{{ url_for('alumnos', filtro='vencimientos') }}" class="kpi">
@@ -83,7 +91,7 @@
     <div class="card lg:col-span-3">
         <div class="card-header flex justify-between items-center">
             <h3>Clases de hoy</h3>
-            <a href="{{ url_for('clases') }}" class="text-sm text-gray-400 hover:text-white">Ver todas</a>
+            <a href="{{ url_for('clases') }}" class="text-sm text-gray-400 hover:text-gray-900">Ver todas</a>
         </div>
         <div class="lista-simple">
             {% for clase in stats.clases_hoy %}
@@ -131,14 +139,35 @@
     </div>
 </div>
 
+<div class="card mb-8">
+    <div class="card-header flex justify-between items-center">
+        <h3>No vienen hace 2 semanas o más</h3>
+        <a href="{{ url_for('alumnos', filtro='riesgo') }}" class="text-sm text-gray-400 hover:text-gray-900">Ver todos</a>
+    </div>
+    <div class="lista-simple">
+        {% for a in stats.en_riesgo[:6] %}
+        <div>
+            <span class="inicial">{{ a.nombre[:1] }}</span>
+            <div style="flex:1; min-width:0"><b class="block truncate">{{ a.nombre }}</b><span class="dato-2">{{ a.tipo_clase or 'Mensual' }}</span></div>
+            {% if a.telefono %}
+            <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
+               href="https://wa.me/{{ a.telefono|replace(' ', '')|replace('-', '')|replace('+', '') }}?text={{ ('Hola ' ~ a.nombre ~ ', te extrañamos en el club. ¿Venís esta semana?')|urlencode }}"><i class="fab fa-whatsapp"></i> Escribir</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="vacio-lista" style="display:block">Todos vinieron en las últimas dos semanas.</div>
+        {% endfor %}
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header flex justify-between items-center">
         <h3>Últimos ingresos</h3>
-        <a href="{{ url_for('alumnos') }}" class="text-sm text-gray-400 hover:text-white">Ver todos los alumnos</a>
+        <a href="{{ url_for('alumnos') }}" class="text-sm text-gray-400 hover:text-gray-900">Ver todos los alumnos</a>
     </div>
     <div class="lista-simple">
         {% for a in stats.ultimos_alumnos %}
-        <a href="{{ url_for('editar_alumno', id=a.id) }}" style="text-decoration:none; color:inherit" class="hover:bg-white/5">
+        <a href="{{ url_for('editar_alumno', id=a.id) }}" style="text-decoration:none; color:inherit" class="hover:bg-black/5">
             <span class="inicial">{{ a.nombre[:1] }}</span>
             <div style="flex:1; min-width:0">
                 <b class="block truncate">{{ a.nombre }}</b>

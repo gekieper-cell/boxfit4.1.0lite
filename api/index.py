@@ -7,7 +7,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, send_file, Response
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Alumno, Clase, AsistenciaClase, Producto, Venta, Pago, EventoSeguridad
+from models import db, User, Alumno, Clase, AsistenciaClase, Producto, Venta, Pago, EventoSeguridad, Interesado
 from datetime import datetime, date, timedelta
 from sqlalchemy import func, or_, inspect, text
 from flask import session
@@ -197,6 +197,16 @@ def landing():
     whatsapp = ''.join(ch for ch in os.environ.get('WHATSAPP', '') if ch.isdigit())
     return render_template('landing.html', horarios=list(por_dia.items()), productos=productos, whatsapp=whatsapp)
 
+DIAS_SIN_VENIR = 14
+
+def alumnos_en_riesgo():
+    """Alumnos activos (con al menos 14 días en el club) que no vinieron en los últimos 14 días."""
+    limite = date.today() - timedelta(days=DIAS_SIN_VENIR)
+    vinieron = db.session.query(AsistenciaClase.alumno_id).filter(AsistenciaClase.fecha > limite)
+    return Alumno.query.filter(Alumno.activo == True, Alumno.estado == 'activo',
+                               or_(Alumno.fecha_inicio == None, Alumno.fecha_inicio <= limite),
+                               ~Alumno.id.in_(vinieron)).order_by(Alumno.nombre).all()
+
 def dashboard():
     hoy = date.today()
     fecha_alerta = hoy + timedelta(days=7)
@@ -245,6 +255,8 @@ def dashboard():
         'pct_asist_7': pct_vinieron(7),
         'pct_asist_30': pct_vinieron(30),
         'promedio_semanal': promedio_semanal,
+        'en_riesgo': alumnos_en_riesgo(),
+        'interesados_nuevos': Interesado.query.filter_by(estado='nuevo').count(),
     }
 
     return render_template('dashboard.html', stats=stats, hoy=hoy)
@@ -515,6 +527,8 @@ def alumnos():
         query = Alumno.query.filter_by(activo=True, estado='pausado')
     elif filtro == 'bajas':
         query = Alumno.query.filter_by(activo=False)
+    elif filtro == 'riesgo':
+        query = Alumno.query.filter(Alumno.id.in_([a.id for a in alumnos_en_riesgo()]))
     if q:
         query = query.filter(or_(Alumno.nombre.ilike(f'%{q}%'), Alumno.dni.ilike(f'%{q}%')))
 
@@ -977,6 +991,71 @@ def venta_rapida():
         flash('Stock insuficiente o producto inválido', 'danger')
 
     return redirect(request.referrer or url_for('index'))
+
+# ====================== INTERESADOS (CLASE GRATIS) ======================
+
+ESTADOS_INTERESADO = [('nuevo', 'Nuevos'), ('contactado', 'Contactados'), ('prueba', 'Clase de prueba'),
+                      ('alumno', 'Se anotaron'), ('perdido', 'No siguieron')]
+
+@app.route('/clase-gratis', methods=['POST'])
+def pedir_clase_gratis():
+    # Formulario público de la web: campo trampa para bots y máximo 3 pedidos por conexión por hora
+    nombre = (request.form.get('nombre') or '').strip()[:100]
+    telefono = ''.join(ch for ch in (request.form.get('telefono') or '') if ch.isdigit() or ch == '+')[:30]
+    if request.form.get('sitio_web'):
+        return redirect(url_for('index'))
+    hace_1h = datetime.now() - timedelta(hours=1)
+    recientes = db.session.query(func.count(EventoSeguridad.id)).filter(
+        EventoSeguridad.ip == ip_cliente(), EventoSeguridad.tipo == 'interesado_web', EventoSeguridad.fecha >= hace_1h).scalar() or 0
+    if not nombre or len(telefono) < 8 or recientes >= 3:
+        return redirect(url_for('index', pedido='error') + '#clase-gratis')
+    db.session.add(Interesado(nombre=nombre, telefono=telefono, origen='web',
+                              mensaje=(request.form.get('mensaje') or '').strip()[:300]))
+    db.session.commit()
+    registrar_evento('interesado_web', nombre, usuario='-')
+    return redirect(url_for('index', pedido='ok') + '#clase-gratis')
+
+@app.route('/interesados')
+@login_required
+def interesados():
+    todos = Interesado.query.order_by(Interesado.fecha.desc()).all()
+    columnas = [(clave, titulo, [i for i in todos if i.estado == clave]) for clave, titulo in ESTADOS_INTERESADO]
+    return render_template('interesados.html', columnas=columnas, estados=ESTADOS_INTERESADO)
+
+@app.route('/interesado/nuevo', methods=['POST'])
+@login_required
+def nuevo_interesado():
+    nombre = (request.form.get('nombre') or '').strip()[:100]
+    if nombre:
+        db.session.add(Interesado(nombre=nombre, telefono=(request.form.get('telefono') or '').strip()[:30],
+                                  mensaje=(request.form.get('mensaje') or '').strip()[:300], origen='manual'))
+        db.session.commit()
+        flash('Interesado agregado', 'success')
+    return redirect(url_for('interesados'))
+
+@app.route('/interesado/<int:id>/estado', methods=['POST'])
+@login_required
+def estado_interesado(id):
+    i = Interesado.query.get_or_404(id)
+    estado = request.form.get('estado')
+    if estado in dict(ESTADOS_INTERESADO):
+        i.estado = estado
+        db.session.commit()
+    if estado == 'alumno':
+        # Abre el alta con los datos ya cargados
+        return redirect(url_for('nuevo_alumno', nombre=i.nombre, telefono=i.telefono or ''))
+    return redirect(url_for('interesados'))
+
+@app.route('/interesado/<int:id>/eliminar', methods=['POST'])
+@login_required
+def eliminar_interesado(id):
+    if current_user.role != 'admin':
+        flash('Solo un administrador puede hacer esto', 'danger')
+        return redirect(url_for('interesados'))
+    db.session.delete(Interesado.query.get_or_404(id))
+    db.session.commit()
+    flash('Interesado eliminado', 'success')
+    return redirect(url_for('interesados'))
 
 # ====================== USUARIOS (SOLO ADMIN) ======================
 

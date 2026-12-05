@@ -27,6 +27,17 @@ class EventoSeguridad(db.Model):
     usuario = db.Column(db.String(50))
     detalle = db.Column(db.String(300))
 
+class Interesado(db.Model):
+    """Persona que pidió la clase gratis (desde la web o cargada a mano) y todavía no es alumno."""
+    __tablename__ = 'interesados'
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(100), nullable=False)
+    telefono = db.Column(db.String(30))
+    mensaje = db.Column(db.String(300))
+    origen = db.Column(db.String(20), default='web')      # web, manual
+    estado = db.Column(db.String(20), default='nuevo')    # nuevo, contactado, prueba, alumno, perdido
+    fecha = db.Column(db.DateTime, default=datetime.now, index=True)
+
 class Alumno(db.Model):
     __tablename__ = 'alumnos'
     id = db.Column(db.Integer, primary_key=True)

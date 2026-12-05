@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Interesados{% endblock %}
+
+{% block head %}
+<style>
+/* Tablero por etapa: cada columna es un paso hasta que el interesado se anota */
+.tablero { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+.columna { background: var(--superficie-2); border-radius: var(--radio); padding: 12px; min-height: 160px; }
+.columna h3 { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; font-weight: 700; margin: 2px 4px 12px; }
+.columna h3 span { background: var(--superficie); border-radius: 999px; padding: 1px 9px; font-size: .78rem; color: var(--tx-suave); }
+.ficha { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra); padding: 12px; margin-bottom: 10px; }
+.ficha b { display: block; }
+.ficha .meta { color: var(--tx-suave); font-size: .78rem; margin: 2px 0 8px; }
+.ficha p { font-size: .85rem; margin: 0 0 8px; }
+.ficha .acc { display: flex; gap: 6px; align-items: center; }
+.ficha select { padding: 6px 8px !important; font-size: .82rem !important; }
+.origen { font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(240,88,42,.12); color: var(--guante-osc); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+    <div>
+        <h2>Interesados</h2>
+        <p>Quienes pidieron la clase gratis en la web o cargaste a mano. Movelos de etapa hasta que se anoten.</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('modalInteresado').classList.replace('hidden','flex')"><i class="fas fa-plus"></i> Agregar interesado</button>
+</div>
+
+<div class="tablero">
+    {% for clave, titulo, lista in columnas %}
+    <section class="columna" aria-label="{{ titulo }}">
+        <h3>{{ titulo }} <span>{{ lista|length }}</span></h3>
+        {% for i in lista %}
+        <div class="ficha">
+            <b>{{ i.nombre }}</b>
+            <div class="meta">{{ i.fecha.strftime('%d/%m %H:%M') }} · <span class="origen">{{ 'Web' if i.origen == 'web' else 'Manual' }}</span></div>
+            {% if i.mensaje %}<p>{{ i.mensaje }}</p>{% endif %}
+            <div class="acc">
+                {% if i.telefono %}
+                <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" aria-label="WhatsApp a {{ i.nombre }}"
+                   href="https://wa.me/{{ i.telefono|replace('+', '') }}?text={{ ('Hola ' ~ i.nombre ~ ', te escribo del Boxing Club por la clase gratis.')|urlencode }}"><i class="fab fa-whatsapp"></i></a>
+                {% endif %}
+                <form method="POST" action="{{ url_for('estado_interesado', id=i.id) }}" style="flex:1">
+                    <select name="estado" onchange="this.form.submit()" aria-label="Etapa">
+                        {% for e, t in estados %}<option value="{{ e }}" {% if e == i.estado %}selected{% endif %}>{{ t }}</option>{% endfor %}
+                    </select>
+                </form>
+                {% if current_user.role == 'admin' %}
+                <form method="POST" action="{{ url_for('eliminar_interesado', id=i.id) }}" onsubmit="return confirm('¿Eliminar a este interesado?')">
+                    <button class="btn btn-danger btn-sm" aria-label="Eliminar"><i class="fas fa-trash"></i></button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <p class="text-sm text-gray-500" style="margin:4px">Nadie en esta etapa.</p>
+        {% endfor %}
+    </section>
+    {% endfor %}
+</div>
+
+<div id="modalInteresado" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this)this.classList.replace('flex','hidden')">
+    <div class="card w-full max-w-md">
+        <div class="card-header"><h3>Agregar interesado</h3></div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('nuevo_interesado') }}">
+                <div class="form-group"><label class="form-label" for="i-nombre">Nombre</label><input id="i-nombre" name="nombre" required></div>
+                <div class="form-group"><label class="form-label" for="i-tel">Celular</label><input id="i-tel" type="tel" name="telefono" placeholder="5492323123456"></div>
+                <div class="form-group"><label class="form-label" for="i-msg">Nota</label><input id="i-msg" name="mensaje" placeholder="Ej.: preguntó por horarios de la mañana"></div>
+                <button class="btn btn-primary w-full">Guardar</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

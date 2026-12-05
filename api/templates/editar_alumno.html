@@ -4,7 +4,7 @@
 {% block content %}
 <div class="encabezado">
     <div>
-        <a href="{{ url_for('alumnos') }}" class="text-sm text-gray-400 hover:text-white"><i class="fas fa-arrow-left"></i> Alumnos</a>
+        <a href="{{ url_for('alumnos') }}" class="text-sm text-gray-400 hover:text-gray-900"><i class="fas fa-arrow-left"></i> Alumnos</a>
         <h2 class="mt-2 flex items-center gap-3 flex-wrap">{{ alumno.nombre }}
             {% if alumno.estado == 'pausado' %}<span class="estado e-pausa">Pausado</span>
             {% elif not alumno.activo %}<span class="estado e-baja">Baja</span>
@@ -18,7 +18,7 @@
 </div>
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 max-w-3xl">
-    <div class="kpi"><small>Vence</small><strong style="font-size:1.25rem; {{ 'color:#FCA5A5' if alumno.vencido }}">{{ alumno.fecha_vencimiento.strftime('%d/%m/%Y') if alumno.fecha_vencimiento else '-' }}</strong></div>
+    <div class="kpi"><small>Vence</small><strong style="font-size:1.25rem; {{ 'color:var(--rojo-tx)' if alumno.vencido }}">{{ alumno.fecha_vencimiento.strftime('%d/%m/%Y') if alumno.fecha_vencimiento else '-' }}</strong></div>
     <div class="kpi"><small>Último pago</small><strong style="font-size:1.25rem">{{ alumno.ultimo_pago.strftime('%d/%m/%Y') if alumno.ultimo_pago else '-' }}</strong></div>
     <div class="kpi"><small>Alumno desde</small><strong style="font-size:1.25rem">{{ alumno.fecha_inicio.strftime('%d/%m/%Y') if alumno.fecha_inicio else '-' }}</strong></div>
     <div class="kpi"><small>Asistencias</small><strong style="font-size:1.25rem">{{ alumno.asistencias|length }}</strong></div>
@@ -36,7 +36,7 @@
 
     {% if alumno.activo %}
     <details class="card mb-4">
-        <summary class="card-header cursor-pointer" style="list-style:none"><h3 style="color:#FCA5A5"><i class="fas fa-user-slash"></i> Dar de baja</h3></summary>
+        <summary class="card-header cursor-pointer" style="list-style:none"><h3 style="color:var(--rojo-tx)"><i class="fas fa-user-slash"></i> Dar de baja</h3></summary>
         <div class="card-body">
             <div class="form-group">
                 <label class="form-label">Motivo</label>
