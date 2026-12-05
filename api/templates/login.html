@@ -1,379 +1,117 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boxing Club El Profe Medina - Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tw.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&display=swap');
-        
-        * {
-            font-family: 'Roboto', sans-serif;
-        }
-        
-        body {
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-        
-        /* FONDO LOGO BOXING */
-        .login-bg {
-            background: url('/static/images/logo-boxing.jpg') center/cover no-repeat fixed;
-            background-blend-mode: overlay;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            opacity: 0.08;
-            z-index: -1;
-        }
-        
-        .hero-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.85);
-            z-index: -1;
-        }
-        
-        /* CONTENEDOR PRINCIPAL */
-        .login-container {
-            backdrop-filter: blur(30px);
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-            box-shadow: 
-                0 25px 50px rgba(0,0,0,0.5),
-                0 0 0 1px rgba(255,255,255,0.05);
-            animation: floatIn 1s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        @keyframes floatIn {
-            0% { 
-                opacity: 0; 
-                transform: scale(0.8) translateY(50px); 
-            }
-            100% { 
-                opacity: 1; 
-                transform: scale(1) translateY(0); 
-            }
-        }
-        
-        /* LOGO HEADER */
-        .gym-logo {
-            width: 100px;
-            height: 100px;
-            background: url('/static/images/logo-mini.jpg') center/cover no-repeat;
-            border-radius: 24px;
-            margin: 0 auto 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(20px);
-            box-shadow: 
-                0 20px 40px rgba(16,185,129,0.4),
-                inset 0 1px 0 rgba(255,255,255,0.3);
-            transition: all 0.4s;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .gym-logo:hover {
-            transform: scale(1.05) rotate(5deg);
-            box-shadow: 0 25px 50px rgba(16,185,129,0.6);
-        }
-        
-        .gym-logo i {
-            font-size: 36px;
-            color: white;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-        }
-        
-        /* TÍTULO PRINCIPAL */
-        .login-title {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 42px;
-            background: linear-gradient(45deg, #10b981 0%, #34d399 50%, white 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-align: center;
-            margin-bottom: 8px;
-            letter-spacing: 3px;
-            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
-        }
-        
-        .login-subtitle {
-            color: rgba(255,255,255,0.8);
-            text-align: center;
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 40px;
-            letter-spacing: 1px;
-        }
-        
-        /* FORMULARIO */
-        .form-group {
-            position: relative;
-            margin-bottom: 24px;
-        }
-        
-        .form-label {
-            position: absolute;
-            top: 16px;
-            left: 20px;
-            color: rgba(255,255,255,0.6);
-            font-weight: 600;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            pointer-events: none;
-            transition: all 0.3s;
-            z-index: 2;
-        }
-        
-        .form-input {
-            width: 100%;
-            padding: 20px 20px 16px 20px;
-            border: 2px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            background: rgba(255,255,255,0.06);
-            color: white;
-            font-size: 16px;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-        }
-        
-        .form-input:focus {
-            outline: none;
-            border-color: #10b981;
-            background: rgba(255,255,255,0.1);
-            box-shadow: 
-                0 0 0 4px rgba(16,185,129,0.2),
-                0 10px 30px rgba(0,0,0,0.3);
-            transform: translateY(-2px);
-        }
-        
-        .form-input:focus + .form-label,
-        .form-input:not(:placeholder-shown) + .form-label {
-            top: 8px;
-            left: 16px;
-            font-size: 11px;
-            color: #10b981;
-            background: rgba(10,10,10,0.95);
-            padding: 0 8px;
-            border-radius: 8px;
-        }
-        
-        .form-input::placeholder {
-            color: transparent;
-        }
-        
-        /* BOTÓN LOGIN 3D */
-        .login-btn {
-            width: 100%;
-            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
-            color: white;
-            font-weight: 700;
-            font-size: 16px;
-            padding: 18px;
-            border-radius: 25px;
-            border: none;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 
-                0 15px 35px rgba(16,185,129,0.5),
-                inset 0 1px 0 rgba(255,255,255,0.3);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .login-btn:hover {
-            transform: translateY(-4px);
-            box-shadow: 
-                0 25px 50px rgba(16,185,129,0.7),
-                inset 0 1px 0 rgba(255,255,255,0.4);
-        }
-        
-        .login-btn:active {
-            transform: translateY(-1px);
-        }
-        
-        .login-btn i {
-            margin-right: 12px;
-            font-size: 18px;
-        }
-        
-        /* ALERTS */
-        .alert {
-            padding: 16px 20px;
-            border-radius: 20px;
-            margin-bottom: 24px;
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255,255,255,0.1);
-            animation: slideInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .alert-success {
-            background: rgba(16,185,129,0.25);
-            border-color: rgba(16,185,129,0.4);
-            color: rgba(255,255,255,0.95);
-        }
-        
-        .alert-error {
-            background: rgba(239,68,68,0.25);
-            border-color: rgba(239,68,68,0.4);
-            color: rgba(255,255,255,0.95);
-        }
-        
-        @keyframes slideInRight {
-            from { 
-                opacity: 0; 
-                transform: translateX(30px); 
-            }
-            to { 
-                opacity: 1; 
-                transform: translateX(0); 
-            }
-        }
-        
-        /* FOOTER */
-        .login-footer {
-            margin-top: 32px;
-            padding-top: 24px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            text-align: center;
-        }
-        
-        .login-footer p {
-            color: rgba(255,255,255,0.5);
-            font-size: 13px;
-            letter-spacing: 0.5px;
-        }
-        
-        /* CREDENCIALES RÁPIDAS */
-        .quick-login {
-            margin-top: 24px;
-            padding: 20px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .quick-login h4 {
-            color: rgba(255,255,255,0.8);
-            font-weight: 600;
-            margin-bottom: 12px;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .quick-login p {
-            color: rgba(255,255,255,0.6);
-            font-size: 12px;
-            margin-bottom: 4px;
-        }
-        
-        /* RESPONSIVE */
-        @media (max-width: 480px) {
-            .login-title { font-size: 32px; }
-            .login-container { 
-                margin: 20px; 
-                padding: 24px; 
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Ingreso · Profe Medina</title>
+<link rel="icon" href="{{ url_for('static', filename='images/logo-mini.jpg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* Mismo lenguaje que la web pública: blanco, negro, rojo guante y la foto del club */
+:root {
+  --negro: #000000;
+  --blanco: #FFFFFF;
+  --gris: #F2F2F2;
+  --gris-tx: #5C5C5C;
+  --guante: #D7261E;
+  --fuente: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--fuente); color: var(--negro); background: var(--blanco); font-size: 1rem; line-height: 1.5; }
+:focus-visible { outline: 3px solid var(--guante); outline-offset: 2px; }
+.pantalla { min-height: 100%; display: grid; grid-template-columns: 1.1fr 1fr; }
+
+/* Foto con la marca, como los accesos de la portada */
+.foto { position: relative; background: #111 url("{{ url_for('static', filename='images/foto-manoplas.jpg') }}") center/cover no-repeat; color: var(--blanco); }
+.foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,.15) 60%); }
+.foto .texto { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 40px; }
+.foto .logo { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 4px solid var(--blanco); margin-bottom: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.foto .marca { display: block; font-weight: 900; font-stretch: 118%; font-size: clamp(2.6rem, 5vw, 4.5rem); line-height: .9; text-transform: uppercase; }
+.foto .bajada { display: block; margin-top: 10px; text-transform: uppercase; font-weight: 500; letter-spacing: .01em; }
+
+.lado { display: flex; flex-direction: column; justify-content: center; padding: 40px max(24px, 6vw); }
+.volver { align-self: flex-start; text-decoration: none; color: var(--gris-tx); font-weight: 600; font-size: .9rem; margin-bottom: 40px; }
+.volver:hover { color: var(--negro); }
+h1 { font-weight: 900; font-stretch: 118%; text-transform: uppercase; font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.01em; }
+.sub { color: var(--gris-tx); margin: 12px 0 28px; max-width: 34em; }
+
+form { display: grid; gap: 16px; max-width: 420px; }
+label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+input { width: 100%; font: inherit; font-size: 1.05rem; padding: 14px 16px; border: 2px solid var(--negro); border-radius: 0; background: var(--blanco); }
+input:focus { outline: none; border-color: var(--guante); box-shadow: 0 0 0 3px rgba(215,38,30,.18); }
+.codigo { font-size: 1.6rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+button { margin-top: 6px; font: inherit; font-weight: 800; text-transform: uppercase; font-size: 1.05rem; padding: 16px; border: 0; background: var(--negro); color: var(--blanco); cursor: pointer; transition: background .15s ease; }
+button:hover { background: var(--guante); }
+
+.aviso { max-width: 420px; padding: 12px 14px; margin-bottom: 18px; font-weight: 600; font-size: .95rem; border-left: 5px solid var(--guante); background: #FDECEB; }
+.aviso.ok { border-color: #1f7a1f; background: #E9F5E9; }
+.pie { margin-top: 40px; color: var(--gris-tx); font-size: .82rem; }
+
+@media (max-width: 820px) {
+  .pantalla { grid-template-columns: 1fr; grid-template-rows: 220px 1fr; }
+  .foto .texto { padding: 24px; }
+  .foto .logo { width: 72px; height: 72px; margin-bottom: 10px; }
+  .lado { justify-content: flex-start; padding: 28px 20px 40px; }
+  .volver { margin-bottom: 24px; }
+  form, .aviso { max-width: none; }
+}
+</style>
 </head>
 <body>
-    <!-- FONDO LOGO -->
-    <div class="login-bg"></div>
-    <div class="hero-overlay"></div>
-    <canvas class="aurora" data-colors="#7f1d1d,#ef4444,#b91c1c" data-amplitude="1.1" data-blend="0.5" data-speed="1"
-            style="position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none;"></canvas>
-
-    <div class="flex items-center justify-center min-h-screen p-6">
-        <div class="login-container w-full max-w-md">
-            <!-- HEADER LOGO -->
-            <div class="text-center mb-2">
-                <div class="gym-logo">
-                    <i class="fas fa-boxing-glove"></i>
-                </div>
-                <h1 class="login-title">BOXING CLUB</h1>
-                <p class="login-subtitle">El Profe Medina • Luján, Bs.As.</p>
-            </div>
-            
-            <!-- ALERTS -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% for category, message in messages %}
-                    <div class="alert {% if category == 'success' %}alert-success{% elif category == 'error' %}alert-error{% endif %} flex items-center">
-                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-triangle{% endif %} mr-3 text-xl"></i>
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endwith %}
-            
-            <!-- FORM LOGIN -->
-            {% if paso == 'codigo' %}
-            <form method="POST" action="{{ url_for('verificar_2fa') }}" class="space-y-2">
-                <p class="login-subtitle" style="margin-bottom:16px">Abrí tu app autenticadora y escribí el código de 6 dígitos.</p>
-                <div class="form-group">
-                    <input type="text" name="codigo" class="form-input" placeholder=" " required autofocus
-                           inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7">
-                    <label class="form-label">Código de verificación</label>
-                </div>
-                <button type="submit" class="login-btn">
-                    <i class="fas fa-shield-alt"></i>
-                    Verificar
-                </button>
-            </form>
-            {% else %}
-            <form method="POST" action="{{ url_for('login') }}" class="space-y-2">
-                <div class="form-group">
-                    <input type="text" name="username" class="form-input" placeholder=" " required autofocus autocomplete="username">
-                    <label class="form-label">Usuario</label>
-                </div>
-
-                <div class="form-group">
-                    <input type="password" name="password" class="form-input" placeholder=" " required autocomplete="current-password">
-                    <label class="form-label">Contraseña</label>
-                </div>
-
-                <button type="submit" class="login-btn">
-                    <i class="fas fa-sign-in-alt"></i>
-                    Ingresar al Sistema
-                </button>
-            </form>
-            {% endif %}
-            
-            <!-- FOOTER -->
-            <div class="login-footer">
-                <p>🥊 Boxing Club El Profe Medina • Luján, Bs.As. 2026</p>
-            </div>
-        </div>
+<div class="pantalla">
+  <div class="foto" role="img" aria-label="Entrenamiento de boxeo con manoplas">
+    <div class="texto">
+      <img class="logo" src="{{ url_for('static', filename='images/logo-boxing.jpg') }}" alt="Logo de Boxing Club El Profe Medina" width="120" height="120">
+      <span class="marca">Profe Medina</span>
+      <span class="bajada">Boxing Club · Luján</span>
     </div>
+  </div>
 
-    <script>
-        // Auto-hide alerts
-        setTimeout(() => {
-            document.querySelectorAll('.alert').forEach(alert => {
-                alert.style.opacity = '0';
-                alert.style.transform = 'translateX(100%)';
-                setTimeout(() => alert.remove(), 400);
-            });
-        }, 5000);
-    </script>
-    <script src="{{ url_for('static', filename='js/aurora.js') }}"></script>
+  <main class="lado">
+    <a class="volver" href="{{ url_for('landing_publica') }}">← Volver a la web</a>
+
+    {% if paso == 'codigo' %}
+    <h1>Verificá que sos vos</h1>
+    <p class="sub">Abrí tu app autenticadora y escribí el código de 6 dígitos.</p>
+    {% else %}
+    <h1>Ingreso del profesor</h1>
+    <p class="sub">Panel de alumnos, cobranzas, clases y tienda del club.</p>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="aviso {{ 'ok' if category == 'success' }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if paso == 'codigo' %}
+    <form method="POST" action="{{ url_for('verificar_2fa') }}">
+      <div>
+        <label for="codigo">Código de verificación</label>
+        <input id="codigo" class="codigo" name="codigo" required autofocus inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7">
+      </div>
+      <button type="submit">Verificar</button>
+    </form>
+    {% else %}
+    <form method="POST" action="{{ url_for('login') }}">
+      <div>
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="username" required autofocus autocomplete="username">
+      </div>
+      <div>
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit">Ingresar</button>
+    </form>
+    {% endif %}
+
+    <p class="pie">Boxing Club El Profe Medina · Luján, Buenos Aires</p>
+  </main>
+</div>
 </body>
 </html>
