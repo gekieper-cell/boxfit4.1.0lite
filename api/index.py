@@ -80,6 +80,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 
+NOMBRE_LIBRE = 'Gimnasio libre (9 a 12) · Plan Libre'
 DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 
 # ====================== INICIALIZACIÓN DE BASE DE DATOS ======================
@@ -172,6 +173,17 @@ with app.app_context():
     except Exception as e:
         db.session.rollback()
         print(f">>> No se pudo cargar la grilla inicial: {e}")
+
+    # Sábado de 9 a 12: gimnasio libre para quienes tienen el plan Libre. Se agrega una sola vez
+    # (queda marcado en el registro, así que si el profe lo borra no vuelve a aparecer).
+    try:
+        if not EventoSeguridad.query.filter_by(tipo='alta_sabado_libre').first():
+            db.session.add(Clase(nombre=NOMBRE_LIBRE, dia='Sábado', hora='09:00', capacidad=30))
+            db.session.add(EventoSeguridad(tipo='alta_sabado_libre', usuario='sistema', detalle='Sábado 9 a 12, plan Libre'))
+            db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f">>> No se pudo agregar el sábado libre: {e}")
 
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
@@ -982,6 +994,8 @@ def checkin():
             clase = clase_para_checkin(datetime.now())
             if not clase:
                 resultado = {'tipo': 'error', 'texto': f'Hola {alumno.nombre.split()[0]}, ahora no hay ninguna clase en la grilla.'}
+            elif 'plan libre' in (clase.nombre or '').lower() and (alumno.tipo_clase or '').lower() != 'libre':
+                resultado = {'tipo': 'error', 'texto': f'Hola {alumno.nombre.split()[0]}, el sábado libre es solo para quienes tienen el plan Libre. Consultá con el profe.'}
             else:
                 ya = AsistenciaClase.query.filter_by(alumno_id=alumno.id, clase_id=clase.id, fecha=date.today()).first()
                 if not ya:
