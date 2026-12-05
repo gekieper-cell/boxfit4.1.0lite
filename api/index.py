@@ -16,6 +16,11 @@ import pyotp
 import qrcode
 import qrcode.image.svg
 
+# Horario de Argentina para "hoy", vencimientos y asistencia (Vercel corre en UTC)
+os.environ.setdefault('TZ', 'America/Argentina/Buenos_Aires')
+if hasattr(__import__('time'), 'tzset'):
+    __import__('time').tzset()
+
 app = Flask(__name__)
 
 # Configuración de Seguridad y Base de Datos
@@ -218,7 +223,8 @@ def ultimos_movimientos(cantidad=12):
              'quien': v.alumno.nombre if v.alumno else None, 'monto': v.monto}
             for v in Venta.query.order_by(Venta.fecha.desc()).limit(cantidad).all()]
     movs += [{'cuando': p.creado or datetime.combine(p.fecha, datetime.min.time()), 'tipo': 'cuota',
-              'texto': f'Cuota · {p.metodo}', 'quien': p.alumno_rel.nombre if p.alumno_rel else None, 'monto': p.monto}
+              'texto': f'Cuota · {p.metodo}', 'quien': p.alumno_rel.nombre if p.alumno_rel else None, 'monto': p.monto,
+              'telefono': p.alumno_rel.telefono if p.alumno_rel else None, 'hasta': p.periodo_hasta}
              for p in Pago.query.order_by(Pago.id.desc()).limit(cantidad).all()]
     movs.sort(key=lambda m: m['cuando'], reverse=True)
     total_hoy = sum(m['monto'] for m in movs if m['cuando'] >= hoy_ini)
@@ -259,6 +265,8 @@ def dashboard():
         'total_alumnos': total_alumnos,
         'alumnos_vencidos': alumnos_vencidos,
         'alumnos_alerta': alumnos_alerta,
+        'vencen_ya': Alumno.query.filter(Alumno.activo == True, Alumno.estado == 'activo', Alumno.fecha_vencimiento >= hoy,
+                                         Alumno.fecha_vencimiento <= hoy + timedelta(days=1)).order_by(Alumno.fecha_vencimiento).all(),
         'asistencias_hoy': asistencias_hoy,
         'clases_hoy': clases_hoy,
         'ultimos_alumnos': ultimos_alumnos,
@@ -912,6 +920,55 @@ def registrar_asistencia():
             flash('Asistencia registrada', 'success')
 
     return redirect(url_for('clases'))
+
+# ====================== CHECK-IN DEL ALUMNO (DNI / QR) ======================
+
+def clase_para_checkin(ahora):
+    """La clase de hoy con horario más cercano a ahora (hasta 3 horas de diferencia)."""
+    hoy = DIAS_SEMANA[ahora.weekday()]
+    mejor, menor = None, None
+    for c in Clase.query.filter_by(dia=hoy).all():
+        try:
+            h, m = (int(x) for x in (c.hora or '').split(':')[:2])
+        except ValueError:
+            continue
+        diff = abs((ahora.hour * 60 + ahora.minute) - (h * 60 + m))
+        if diff <= 180 and (menor is None or diff < menor):
+            mejor, menor = c, diff
+    return mejor
+
+@app.route('/checkin', methods=['GET', 'POST'])
+def checkin():
+    resultado = None
+    if request.method == 'POST':
+        hace_1h = datetime.now() - timedelta(hours=1)
+        fallos = db.session.query(func.count(EventoSeguridad.id)).filter(
+            EventoSeguridad.ip == ip_cliente(), EventoSeguridad.tipo == 'checkin_fallido', EventoSeguridad.fecha >= hace_1h).scalar() or 0
+        dni = ''.join(ch for ch in (request.form.get('dni') or '') if ch.isdigit())
+        alumno = Alumno.query.filter_by(dni=dni, activo=True).first() if dni and fallos < 10 else None
+        if fallos >= 10:
+            resultado = {'tipo': 'error', 'texto': 'Demasiados intentos. Avisale al profe.'}
+        elif not alumno:
+            registrar_evento('checkin_fallido', f'DNI {dni[-3:] if dni else "-"}', usuario='-')
+            resultado = {'tipo': 'error', 'texto': 'No encontramos ese DNI. Revisalo o avisale al profe.'}
+        else:
+            clase = clase_para_checkin(datetime.now())
+            if not clase:
+                resultado = {'tipo': 'error', 'texto': f'Hola {alumno.nombre.split()[0]}, ahora no hay ninguna clase en la grilla.'}
+            else:
+                ya = AsistenciaClase.query.filter_by(alumno_id=alumno.id, clase_id=clase.id, fecha=date.today()).first()
+                if not ya:
+                    db.session.add(AsistenciaClase(alumno_id=alumno.id, clase_id=clase.id, fecha=date.today()))
+                    alumno.asistencia = (alumno.asistencia or 0) + 1
+                    db.session.commit()
+                resultado = {'tipo': 'ok', 'texto': f'¡Hola {alumno.nombre.split()[0]}! Quedaste presente en {clase.nombre} de las {clase.hora}.',
+                             'aviso': 'Tu cuota está vencida. Pasá a regularizarla con el profe.' if alumno.vencido else None}
+    return render_template('checkin.html', resultado=resultado)
+
+@app.route('/checkin/qr')
+@login_required
+def checkin_qr():
+    return render_template('checkin_qr.html', qr=qr_svg(url_for('checkin', _external=True)), url=url_for('checkin', _external=True))
 
 # ====================== PRODUCTOS / VENTAS ======================
 

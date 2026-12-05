@@ -28,7 +28,10 @@
            <a href="{{ url_for('landing_publica') }}#horarios" target="_blank" rel="noopener" class="underline">Ver en la web</a></p>
     </div>
     {% if current_user.role == 'admin' %}
-    <button onclick="abrirClase()" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo horario</button>
+    <div class="flex gap-2">
+        <a href="{{ url_for('checkin_qr') }}" class="btn btn-outline"><i class="fas fa-qrcode"></i> QR de check-in</a>
+        <button onclick="abrirClase()" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo horario</button>
+    </div>
     {% endif %}
 </div>
 

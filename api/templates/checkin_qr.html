@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}QR de check-in{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+    <div>
+        <a href="{{ url_for('clases') }}" class="text-sm text-gray-400 hover:text-gray-900"><i class="fas fa-arrow-left"></i> Clases y horarios</a>
+        <h2 class="mt-2">QR de check-in</h2>
+        <p>Imprimilo y pegalo en la entrada. El alumno lo escanea con el celular, pone su DNI y queda presente en la clase de ese momento.</p>
+    </div>
+</div>
+
+<div class="card max-w-xl">
+    <div class="card-body text-center">
+        <div style="background:#fff; padding:16px; width:max-content; margin:0 auto; border-radius:12px">{{ qr|safe }}</div>
+        <p class="mt-4 text-sm text-gray-500">También podés dejar esta dirección abierta en una tablet en la entrada:</p>
+        <p class="mt-1"><code style="user-select:all">{{ url }}</code></p>
+        <a href="{{ url_for('checkin') }}" target="_blank" rel="noopener" class="btn btn-outline mt-4"><i class="fas fa-arrow-up-right-from-square"></i> Abrir la pantalla de check-in</a>
+    </div>
+</div>
+{% endblock %}

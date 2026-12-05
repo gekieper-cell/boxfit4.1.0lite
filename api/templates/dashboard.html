@@ -90,7 +90,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
     <div class="card lg:col-span-3">
         <div class="card-header"><h3>Para hacer hoy</h3></div>
-        {% set hay_pendientes = stats.deudores or stats.interesados_nuevos or stats.en_riesgo or stats.alumnos_alerta %}
+        {% set hay_pendientes = stats.deudores or stats.interesados_nuevos or stats.en_riesgo or stats.alumnos_alerta or stats.vencen_ya %}
 
         {% if stats.deudores %}
         <section class="pendiente">
@@ -122,6 +122,19 @@
                 <span class="inicial">{{ a.nombre[:1] }}</span>
                 <div><b class="block truncate">{{ a.nombre }}</b><span class="dato-2">{{ a.tipo_clase or 'Mensual' }}</span></div>
                 {% if a.telefono %}<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="{{ wa(a.telefono, 'Hola ' ~ a.nombre ~ ', te extrañamos en el club. ¿Venís esta semana?') }}"><i class="fab fa-whatsapp"></i> Escribir</a>{% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if stats.vencen_ya %}
+        <section class="pendiente">
+            <h4><span class="num" style="background:var(--aviso)">{{ stats.vencen_ya|length }}</span> Avisar: la cuota vence hoy o mañana</h4>
+            {% for a in stats.vencen_ya %}
+            <div class="fila">
+                <span class="inicial">{{ a.nombre[:1] }}</span>
+                <div><b class="block truncate">{{ a.nombre }}</b><span class="dato-2">Vence {{ 'hoy' if a.fecha_vencimiento == hoy else 'mañana' }} · {{ plata(a.valor_cuota) }}</span></div>
+                {% if a.telefono %}<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="{{ wa(a.telefono, 'Hola ' ~ a.nombre.split()[0] ~ '! Te recuerdo que tu cuota del club vence ' ~ ('hoy' if a.fecha_vencimiento == hoy else 'mañana') ~ ' (' ~ plata(a.valor_cuota)|trim ~ '). ¡Nos vemos en clase!') }}"><i class="fab fa-whatsapp"></i> Avisar</a>{% endif %}
             </div>
             {% endfor %}
         </section>
@@ -197,6 +210,8 @@
                 <b class="block truncate">{{ m.texto }}</b>
                 <span class="dato-2">{{ m.quien or 'Sin alumno' }} · {{ m.cuando.strftime('%d/%m %H:%M') if m.cuando.hour or m.cuando.minute else m.cuando.strftime('%d/%m') }}</span>
             </div>
+            {% if m.tipo == 'cuota' and m.telefono %}<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" title="Enviar recibo por WhatsApp"
+               href="{{ wa(m.telefono, 'Hola ' ~ m.quien.split()[0] ~ '! Recibimos tu pago de ' ~ plata(m.monto)|trim ~ ' de la cuota del Boxing Club' ~ ((', vigente hasta el ' ~ m.hasta.strftime('%d/%m/%Y')) if m.hasta else '') ~ '. ¡Gracias!') }}"><i class="fab fa-whatsapp"></i> Recibo</a>{% endif %}
             <b style="color:var(--ok-tx); white-space:nowrap">+ {{ plata(m.monto) }}</b>
         </div>
         {% else %}

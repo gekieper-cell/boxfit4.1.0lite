@@ -75,9 +75,13 @@
                 <td style="font-weight:700">{{ plata(p.monto) }}</td>
                 <td class="text-gray-400">{{ p.metodo }}</td>
                 <td class="text-gray-400">{{ p.periodo_hasta.strftime('%d/%m/%Y') if p.periodo_hasta else '-' }}</td>
-                <td class="text-right">
+                <td class="text-right whitespace-nowrap">
+                    {% if p.alumno_rel and p.alumno_rel.telefono %}
+                    <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" title="Enviar recibo por WhatsApp"
+                       href="https://wa.me/{{ p.alumno_rel.telefono|replace(' ', '')|replace('-', '')|replace('+', '') }}?text={{ ('Hola ' ~ p.alumno_rel.nombre.split()[0] ~ '! Recibimos tu pago de ' ~ plata(p.monto)|trim ~ ' de la cuota del Boxing Club' ~ ((', vigente hasta el ' ~ p.periodo_hasta.strftime('%d/%m/%Y')) if p.periodo_hasta else '') ~ '. ¡Gracias!')|urlencode }}"><i class="fab fa-whatsapp"></i> Recibo</a>
+                    {% endif %}
                     {% if current_user.role == 'admin' %}
-                    <form method="POST" action="{{ url_for('anular_pago', id=p.id) }}" onsubmit="return confirm('¿Anular este pago? Se recalcula el vencimiento del alumno.')">
+                    <form method="POST" action="{{ url_for('anular_pago', id=p.id) }}" class="inline" onsubmit="return confirm('¿Anular este pago? Se recalcula el vencimiento del alumno.')">
                         <button class="btn btn-danger btn-sm" title="Anular pago"><i class="fas fa-rotate-left"></i> Anular</button>
                     </form>
                     {% endif %}

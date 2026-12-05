@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Check-in · Profe Medina</title>
+<link rel="icon" href="{{ url_for('static', filename='images/logo-mini.jpg') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo-mini.jpg') }}">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* Pantalla para la tablet o el celular de la entrada: un solo campo, letras grandes */
+:root { --negro: #000; --blanco: #fff; --gris-tx: #5C5C5C; --guante: #D7261E; --verde: #1f7a1f; --fuente: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--fuente); background: var(--blanco); color: var(--negro); min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.caja { width: 100%; max-width: 460px; text-align: center; }
+.logo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--negro); }
+h1 { font-weight: 900; font-stretch: 118%; text-transform: uppercase; font-size: clamp(2rem, 8vw, 3rem); line-height: .95; margin: 18px 0 8px; }
+.sub { color: var(--gris-tx); margin-bottom: 24px; }
+input { width: 100%; font: inherit; font-size: 2rem; text-align: center; letter-spacing: .08em; padding: 16px; border: 3px solid var(--negro); font-variant-numeric: tabular-nums; }
+input:focus { outline: none; border-color: var(--guante); }
+button { width: 100%; margin-top: 12px; font: inherit; font-weight: 900; text-transform: uppercase; font-size: 1.3rem; padding: 18px; border: 0; background: var(--negro); color: var(--blanco); cursor: pointer; }
+button:hover { background: var(--guante); }
+.res { padding: 18px; margin-bottom: 20px; font-weight: 700; font-size: 1.15rem; }
+.res.ok { background: #E9F5E9; border-left: 6px solid var(--verde); }
+.res.error { background: #FDECEB; border-left: 6px solid var(--guante); }
+.res small { display: block; margin-top: 8px; font-weight: 600; color: var(--guante); }
+</style>
+</head>
+<body>
+<main class="caja">
+  <img class="logo" src="{{ url_for('static', filename='images/logo-mini.jpg') }}" alt="Logo de Boxing Club El Profe Medina" width="96" height="96">
+  <h1>Marcá tu presente</h1>
+  <p class="sub">Escribí tu DNI y tocá Entrar.</p>
+
+  {% if resultado %}
+  <div class="res {{ resultado.tipo }}" role="status">{{ resultado.texto }}{% if resultado.aviso %}<small>{{ resultado.aviso }}</small>{% endif %}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('checkin') }}">
+    <label for="dni" style="position:absolute; left:-9999px">DNI</label>
+    <input id="dni" name="dni" inputmode="numeric" pattern="[0-9.]{6,12}" maxlength="12" placeholder="DNI" required autofocus autocomplete="off">
+    <button type="submit">Entrar</button>
+  </form>
+</main>
+{% if resultado %}
+<script>
+// La pantalla queda lista para el próximo alumno
+setTimeout(() => { location.href = "{{ url_for('checkin') }}"; }, 6000);
+</script>
+{% endif %}
+</body>
+</html>
