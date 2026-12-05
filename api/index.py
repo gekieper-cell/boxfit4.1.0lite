@@ -250,6 +250,7 @@ def dashboard():
         'clases_hoy': clases_hoy,
         'ultimos_alumnos': ultimos_alumnos,
         'productos': productos,
+        'alumnos_activos': Alumno.query.filter_by(activo=True).order_by(Alumno.nombre).all(),
         'alumnos_pausados': alumnos_pausados,
         'cobrado_mes': cobrado_mes,
         'ventas_mes': ventas_mes,
@@ -994,7 +995,8 @@ def venta_rapida():
             cantidad=cantidad,
             monto=producto.precio * cantidad,
             fecha=datetime.now(),
-            usuario_id=current_user.id
+            usuario_id=current_user.id,
+            alumno_id=int(request.form['alumno_id']) if (request.form.get('alumno_id') or '').isdigit() else None
         )
         producto.stock -= cantidad
         db.session.add(venta)

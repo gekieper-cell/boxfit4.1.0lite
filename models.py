@@ -126,3 +126,5 @@ class Venta(db.Model):
     cantidad = db.Column(db.Integer, default=1)
     fecha = db.Column(db.DateTime, default=datetime.now)
     usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    alumno_id = db.Column(db.Integer, db.ForeignKey('alumnos.id'))  # a quién se le vendió (opcional)
+    alumno = db.relationship('Alumno')

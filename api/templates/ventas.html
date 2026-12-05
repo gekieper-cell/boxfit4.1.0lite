@@ -90,7 +90,7 @@
         <div class="overflow-x-auto">
             <table>
                 <thead>
-                    <tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Monto</th><th>Vendió</th></tr>
+                    <tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Monto</th><th>Alumno</th><th>Vendió</th></tr>
                 </thead>
                 <tbody>
                     {% for v in ventas %}
@@ -99,10 +99,11 @@
                         <td>{{ v.producto_nombre }}</td>
                         <td>{{ v.cantidad }}</td>
                         <td>${{ '%.0f'|format(v.monto) }}</td>
+                        <td class="text-sm">{{ v.alumno.nombre if v.alumno else '-' }}</td>
                         <td class="text-sm text-gray-500">{{ v.usuario.username if v.usuario else '-' }}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="5" class="text-gray-500">Todavía no hay ventas registradas.</td></tr>
+                    <tr><td colspan="6" class="text-gray-500">Todavía no hay ventas registradas.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
